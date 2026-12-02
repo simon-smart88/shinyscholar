@@ -8,7 +8,7 @@ Fraction of Absorbed Photosynthetically Active Radiation (FAPAR) is a biophysica
 
 Draw a polygon on the map over land, select a date and click *Load imagery* and the data will become visible on the map. You can chose a random location to draw the polygon by clicking the *Pick a random location* button. The maximum permitted area of the polygon is set to 1 million km<sup>2</sup> and selecting a larger polygon will return an error.
 
-Data are obtained from NASA via the Level-1 and Atmosphere Archive & Distribution System (LAADS) Distributed Active Archive Center (DAAC) via an API call to retrieve available imagery as `.hdf` files e.g. https://ladsweb.modaps.eosdis.nasa.gov/api/v2/content/archives?products=MCD15A2H&temporalRanges=2023-06-20&regions=[BBOX]W10%20N55%20E5%20S50 and these are downloaded and the `Fpar_500m` layer is extracted, merged and cropped to the selected area by `{terra}` functions.
+Data are obtained from NASA via the Level-1 and Atmosphere Archive & Distribution System (LAADS) Distributed Active Archive Center (DAAC) via an API call to retrieve available imagery as `.hdf` files e.g. https://ladsweb.modaps.eosdis.nasa.gov/api/v2/content/archives?products=MCD15A2H&temporalRanges=2023-06-18&regions=[BBOX]W10%20N55%20E5%20S50 and these are downloaded and the `Fpar_500m` layer is extracted, merged and cropped to the selected area by `{terra}` functions.
 
 Areas that are permanent water, urban areas are returned as missing values and other reasons also result in missing values. Information on the missing values present in the selected area are logged in the logger.
 
