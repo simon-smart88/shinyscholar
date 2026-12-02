@@ -14,13 +14,23 @@ if (suggests){
     expect_error(plot_hist(raster, 10, palette, 10), "name must be a character")
   })
 
-  test_that("{shinytest2} recording: e2e_plot_hist", {
+  test_that("{testServer}: plot_hist module creates a histogram", {
+    common <- test_common()
+    testServer(module_server("plot_hist"), args = list(common = common), {
+      # error when no raster loaded
+      session$setInputs(bins = "20", pal = "YlOrRd", run = 1)
+      expect_true(grepl("Please load a raster file", common$logger()))
+      expect_null(common$histogram)
 
-    skip_if(is_fedora())
-    skip_on_cran()
-
-    rerun_test("plot_hist_test", list(raster_path = raster_path, save_path = save_path))
-    common <- readRDS(save_path)
-    expect_is(common$histogram, "function")
+      common$raster <- raster
+      common$meta$select_user$name <- "bio"
+      session$setInputs(run = 2)
+      expect_is(common$histogram, "function")
+      expect_equal(common$meta$plot_hist$bins, 20)
+      expect_equal(common$meta$plot_hist$pal, "YlOrRd")
+      expect_equal(common$meta$plot_hist$name, "bio")
+      expect_is(output$hist, "list")
+      expect_equal(session$returned$save(), list(bins = "20", pal = "YlOrRd"))
+    })
   })
 }
