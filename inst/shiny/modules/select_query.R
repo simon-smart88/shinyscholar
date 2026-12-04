@@ -6,7 +6,6 @@ select_query_module_ui <- function(id) {
               min = "2005-01-01",
               max = as.character(Sys.Date()-20),
               value = as.character(Sys.Date()-20)),
-    uiOutput(ns("token_out")),
     actionButton(ns("random"), "Pick a random location", icon = icon("random")),
     actionButton(ns("run"), "Load imagery", icon = icon("arrow-turn-down")),
   )
@@ -31,21 +30,6 @@ select_query_module_server <- function(id, common, parent_session, map) {
     }
   })
 
-  # use the environmental variable if set, if not display box to enter it
-  output$token_out <- renderUI({
-    if (Sys.getenv("NASA_username") == ""){
-      textInput(session$ns("token"), "NASA Earthdata token")}
-  })
-
-  token <- reactive({
-    if (Sys.getenv("NASA_username") != ""){
-      token = get_nasa_token(Sys.getenv("NASA_username"), Sys.getenv("NASA_password"))
-    } else {
-      token = input$token
-    }
-    token
-  })
-
   observeEvent(input$run, {
 
     # TEST MODE - required due to the polygon not being able to be tested correctly.
@@ -66,15 +50,10 @@ select_query_module_server <- function(id, common, parent_session, map) {
       return()
     }
 
-    if (nchar(token()) < 200){
-      common$logger |> writeLog(type = "error", "That doesn't look like a valid NASA bearer token")
-      return()
-    }
-
     # FUNCTION CALL ####
     show_loading_modal("Please wait while the data is loaded.
                           This window will close once it is complete.")
-    raster <- select_query(common$poly, as.character(input$date), token(), common$logger)
+    raster <- select_query(common$poly, as.character(input$date), common$logger)
     #close if the function returns null
     close_loading_modal()
     if (!is.null(raster)){
@@ -82,7 +61,6 @@ select_query_module_server <- function(id, common, parent_session, map) {
       common$raster <- raster
       # METADATA ####
       common$meta$select_query$date <- as.character(input$date)
-      common$meta$select_query$token <- input$token
       common$meta$select_query$poly <- common$poly
       common$meta$select_query$name <- "FAPAR"
       common$meta$select_query$used <- TRUE
@@ -96,14 +74,12 @@ select_query_module_server <- function(id, common, parent_session, map) {
     save = function() {list(
       ### Manual save start
       ### Manual save end
-      date = input$date,
-      token = input$token)
+      date = input$date)
     },
     load = function(state) {
       ### Manual load start
       ### Manual load end
       updateDateInput(session, "date", value = state$date)
-      updateTextInput(session, "token", value = state$token)
     }
   ))
 })
@@ -124,7 +100,7 @@ select_query_module_map <- function(map, common) {
     clearGroup(name) |>
     removeControl(name) |>
     addRasterImage(common$raster, colors = color_bins, group = name) |>
-    addTiles(urlTemplate = "", attribution = "MODIS data via LAADS DAAC") |>
+    addTiles(urlTemplate = "", attribution = "MODIS data via ORNL DAAC") |>
     fitBounds(lng1 = ex[[1]], lng2 = ex[[2]], lat1 = ex[[3]], lat2 = ex[[4]]) |>
     addLegend(position = "bottomright", pal = color_bins, values = terra::values(common$raster),
               group = name, title = name, layer = name) |>
@@ -137,7 +113,6 @@ select_query_module_rmd <- function(common) {
     select_query_knit = !is.null(common$meta$select_query$used),
     select_query_date = common$meta$select_query$date,
     select_query_poly = common$meta$select_query$poly,
-    select_query_name = common$meta$select_query$name,
-    select_query_token = common$meta$select_query$token
+    select_query_name = common$meta$select_query$name
   )
 }

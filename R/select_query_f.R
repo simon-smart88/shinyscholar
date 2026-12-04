@@ -1,48 +1,11 @@
-#' @title Fetch a token from the NASA Earthdata API
-#' @description Uses the Earthdata API to fetch a token using the user's
-#' username and password
-#' @param username character. NASA Earthdata username
-#' @param password character. NASA Earthdata password
-#' @return A character string containing the token
-#' @author Simon Smart <simon.smart@@cantab.net>
-#' @export
-
-get_nasa_token <- function(username, password) {
-
-  stopifnot("username must be a character string" = inherits(username, "character"))
-  stopifnot("password must be a character string" = inherits(password, "character"))
-
-  token_url <- "https://urs.earthdata.nasa.gov/api/users/find_or_create_token"
-  req <- httr2::request(token_url)
-
-  response <- tryCatch(
-    req |>
-      httr2::req_auth_basic(username, password) |>
-      httr2::req_method("POST") |>
-      httr2::req_perform(),
-    httr2_http_401 = function(cnd){stop("Incorrect username or password", call. = FALSE)}
-  )
-
-  if (httr2::resp_status(response) == 200){
-    body <- response |> httr2::resp_body_json()
-    token <- body$access_token
-    return(token)
-  } else {
-    stop("Something went wrong when trying to retrieve the token")
-  }
-}
-
-#' @title Load FAPAR data from NASA
+#' @title Load FAPAR data from the ORNL DAAC MODIS web service
 #' @description Called by the select_query module in the example app and loads an
-#'  FAPAR raster for the selected area via the Earthdata API.
-#' @param poly matrix. Coordinates of area to load
+#'  FAPAR raster for the selected area via the
+#'  \href{https://modis.ornl.gov/data/modis_webservice.html}{ORNL DAAC MODIS web service}.
+#'  No account is required to access the data.
+#' @param poly matrix. Coordinates of area to load. The area can be at most
+#'  approximately 200 km by 200 km
 #' @param date character.  Date of image to load in `YYYY-MM-DD` format.
-#' @param token character. NASA Earthdata API token.
-#' \href{https://urs.earthdata.nasa.gov/}{Click here}
-#' to register and then
-#' \href{https://wiki.earthdata.nasa.gov/pages/viewpage.action?pageId=204802786}{follow these instructions}
-#' to obtain one. Alternatively supply your username and password to
-#' `get_nasa_token()`
 #' @param logger Stores all notification messages to be displayed in the Log
 #'   Window. Insert the logger reactive list here for running in
 #'   shiny, otherwise leave the default NULL
@@ -52,8 +15,7 @@ get_nasa_token <- function(username, password) {
 #'    poly <- matrix(c(0.5, 0.5, 1, 1, 0.5, 52, 52.5, 52.5, 52, 52), ncol = 2)
 #'    colnames(poly) <- c("longitude", "latitude")
 #'    date <- "2023-06-20"
-#'    token <- get_nasa_token(username = "<username>", password = "<password>")
-#'    ras <- select_query(poly, date, token)
+#'    ras <- select_query(poly, date)
 #'  } else {
 #'    message('reinstall with install.packages("shinyscholar", dependencies = TRUE)
 #'    to run this example')
@@ -63,7 +25,7 @@ get_nasa_token <- function(username, password) {
 #' @author Simon Smart <simon.smart@@cantab.net>
 #' @export
 
-select_query <- function(poly, date, token, logger = NULL) {
+select_query <- function(poly, date, logger = NULL) {
 
   check_suggests()
 
@@ -77,72 +39,78 @@ select_query <- function(poly, date, token, logger = NULL) {
     return()
   }
 
-  if (nchar(token) < 200 || is.null(token)){
-    logger |> writeLog(type = "error", "This function requires a NASA token - see the documentation")
-    return()
-  }
-
-  # convert to terra object to calculate area and extent
   terra_poly <- terra::vect(poly, crs = "EPSG:4326", type = "polygons")
-  area <- terra::expanse(terra_poly, unit = "km")
-  if (area > 1000000) {
-    logger |> writeLog(type = "error", paste0("Your selected area is too large (",round(area,0)," km2)",
-                                              " when the maximum is 1m km2. Please select a smaller area"))
+
+  # data are provided in the MODIS sinusoidal projection and requests are made
+  # for a distance either side of a central point, so calculate these in that
+  # projection. The maximum distance permitted by the API is 100 km.
+  sinusoidal <- "+proj=sinu +lon_0=0 +x_0=0 +y_0=0 +R=6371007.181 +units=m +no_defs"
+  sinusoidal_extent <- terra::densify(terra_poly, 1000) |>
+    terra::project(sinusoidal) |>
+    terra::ext() |>
+    as.vector()
+  km_left_right <- ceiling((sinusoidal_extent[["xmax"]] - sinusoidal_extent[["xmin"]]) / 2000)
+  km_above_below <- ceiling((sinusoidal_extent[["ymax"]] - sinusoidal_extent[["ymin"]]) / 2000)
+
+  if (km_left_right > 100 || km_above_below > 100) {
+    logger |> writeLog(type = "error", paste0("Your selected area is too large (", km_left_right * 2, " km by ",
+                                              km_above_below * 2, " km) when the maximum is 200 km by 200 km. ",
+                                              "Please select a smaller area"))
     return()
   }
 
-  bbox <- c(min(poly[,1]), max(poly[,2]), max(poly[,1]), min(poly[,2]))
+  centre <- terra::vect(matrix(c(mean(sinusoidal_extent[c("xmin", "xmax")]),
+                                 mean(sinusoidal_extent[c("ymin", "ymax")])), ncol = 2),
+                        crs = sinusoidal) |>
+    terra::project("EPSG:4326") |>
+    terra::crds()
 
   # MCD15A2H is an 8-day composite starting on day-of-year 1, 9, 17... and the
-  # API only matches the start date, so search for the composite containing date
+  # API only matches the start date, so request the composite containing date
   doy <- as.integer(format(as.Date(date), "%j"))
   composite_date <- as.Date(date) - (doy - 1) %% 8
+  modis_date <- paste0("A", format(composite_date, "%Y%j"))
 
-  search_url <- glue::glue("https://ladsweb.modaps.eosdis.nasa.gov/api/v2/content/archives?products=MCD15A2H&temporalRanges={composite_date}&regions=[BBOX]W{bbox[1]}%20N{bbox[2]}%20E{bbox[3]}%20S{bbox[4]}&archiveSets=61")
-  check <- check_url(search_url)
+  response <- tryCatch(
+    httr2::request("https://modis.ornl.gov/rst/api/v1/MCD15A2H/subset") |>
+      httr2::req_url_query(latitude = centre[, "y"],
+                           longitude = centre[, "x"],
+                           startDate = modis_date,
+                           endDate = modis_date,
+                           kmAboveBelow = km_above_below,
+                           kmLeftRight = km_left_right,
+                           band = "Fpar_500m") |>
+      httr2::req_headers(Accept = "application/json") |>
+      httr2::req_error(is_error = function(resp) FALSE) |>
+      httr2::req_perform(),
+    error = function(e) NULL
+  )
 
-  if (!is.null(check)){
-    image_req <- httr2::request(search_url ) |>
-                  httr2::req_auth_bearer_token(token) |>
-                  httr2::req_perform()
-
-    image_resp <- image_req |> httr2::resp_body_html()
-
-    image_links <- xml2::xml_find_all(image_resp, "//a")
-    image_urls <- xml2::xml_attr(image_links, "href")
-  } else {
+  if (is.null(response) || httr2::resp_status(response) >= 500) {
     logger |> writeLog(type = "error", "The FAPAR API is currently offline")
     return()
   }
 
-  # download and stitch together tiles
-  raster <- NULL
-  for (file in image_urls){
-    if (tools::file_ext(file) == "hdf"){
-      req <- httr2::request(file) |>
-        httr2::req_auth_bearer_token(token) |>
-        httr2::req_perform()
-
-      temp <- tempfile(fileext = ".hdf")
-      writeBin(httr2::resp_body_raw(req), temp)
-
-      tile <- terra::rast(temp)$Fpar_500m
-      if (is.null(raster)){
-        raster <- tile
-      } else {
-        raster <- terra::merge(raster, tile)
-      }
-    }
-  }
-
-  if (is.null(raster)){
+  # the API returns an error when there is no data e.g. over the sea
+  if (httr2::resp_status(response) != 200) {
     logger |> writeLog(type = "error", paste0("No data was found for your selected area. ",
                                                "This could be due to cloud coverage or because the area is not over land."))
     return()
   }
 
+  # create a raster from the values. Valid values are 0 - 100 % and values
+  # over 100 are used to indicate missing values
+  body <- httr2::resp_body_json(response)
+  raster <- terra::rast(nrows = body$nrows, ncols = body$ncols,
+                        xmin = as.numeric(body$xllcorner),
+                        xmax = as.numeric(body$xllcorner) + body$cellsize * body$ncols,
+                        ymin = as.numeric(body$yllcorner),
+                        ymax = as.numeric(body$yllcorner) + body$cellsize * body$nrows,
+                        crs = sinusoidal)
+  terra::values(raster) <- unlist(body$subset[[1]]$data) / 100
+
   # reproject and crop
-  raster <- terra::project(raster, "EPSG:4326")
+  raster <- terra::project(raster, "EPSG:4326", method = "near")
   raster <- terra::crop(raster, terra_poly)
 
   # count missing values and log accordingly
@@ -168,6 +136,7 @@ select_query <- function(poly, date, token, logger = NULL) {
 
   # remove missing values and rescale data to 0 - 100 %
   raster <- terra::clamp(raster, upper = 1, value = FALSE) * 100
+  names(raster) <- "Fpar_500m"
 
   raster
 }

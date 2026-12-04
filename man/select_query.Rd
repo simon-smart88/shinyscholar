@@ -2,21 +2,15 @@
 % Please edit documentation in R/select_query_f.R
 \name{select_query}
 \alias{select_query}
-\title{Load FAPAR data from NASA}
+\title{Load FAPAR data from the ORNL DAAC MODIS web service}
 \usage{
-select_query(poly, date, token, logger = NULL)
+select_query(poly, date, logger = NULL)
 }
 \arguments{
-\item{poly}{matrix. Coordinates of area to load}
+\item{poly}{matrix. Coordinates of area to load. The area can be at most
+approximately 200 km by 200 km}
 
 \item{date}{character.  Date of image to load in \code{YYYY-MM-DD} format.}
-
-\item{token}{character. NASA Earthdata API token.
-\href{https://urs.earthdata.nasa.gov/}{Click here}
-to register and then
-\href{https://wiki.earthdata.nasa.gov/pages/viewpage.action?pageId=204802786}{follow these instructions}
-to obtain one. Alternatively supply your username and password to
-\code{get_nasa_token()}}
 
 \item{logger}{Stores all notification messages to be displayed in the Log
 Window. Insert the logger reactive list here for running in
@@ -27,7 +21,9 @@ a SpatRaster object
 }
 \description{
 Called by the select_query module in the example app and loads an
-FAPAR raster for the selected area via the Earthdata API.
+FAPAR raster for the selected area via the
+\href{https://modis.ornl.gov/data/modis_webservice.html}{ORNL DAAC MODIS web service}.
+No account is required to access the data.
 }
 \examples{
 \dontrun{
@@ -35,8 +31,7 @@ FAPAR raster for the selected area via the Earthdata API.
    poly <- matrix(c(0.5, 0.5, 1, 1, 0.5, 52, 52.5, 52.5, 52, 52), ncol = 2)
    colnames(poly) <- c("longitude", "latitude")
    date <- "2023-06-20"
-   token <- get_nasa_token(username = "<username>", password = "<password>")
-   ras <- select_query(poly, date, token)
+   ras <- select_query(poly, date)
  } else {
    message('reinstall with install.packages("shinyscholar", dependencies = TRUE)
    to run this example')

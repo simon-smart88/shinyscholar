@@ -145,3 +145,4 @@ shinyscholar (development version)
 =============
 - Module tests now use `shiny::testServer()` instead of `{shinytest2}` so that a single module can be tested without starting the whole app. `tests/testthat/helper_module_server.R` provides `test_common()` to create a `common` object and `module_server()` to load a module for testing.
 - `create_template()` and `create_module()` create `helper_module_server.R` and module tests using `testServer()`. `{shinytest2}` remains available in templates for whole-app tests such as saving and loading.
+- `select_query()` and `select_async()` now obtain FAPAR data from the ORNL DAAC MODIS web service, which does not require an account. The `token` parameter has been removed from both functions, `get_nasa_token()` has been removed and the modules no longer ask for a NASA Earthdata token. The maximum area that can be requested is now approximately 200 km by 200 km.
