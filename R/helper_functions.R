@@ -43,25 +43,25 @@ check_url <- function(url){
 #' @keywords internal
 #' @export
 spurious <- function(x) {
-  bslib::accordion(x)
-  DT::renderDataTable(x)
-  dplyr::add_count(x)
-  httr2::curl_help(x)
-  leaflet.extras::removeDrawToolbar(x)
-  mirai::mirai(x)
-  markdown::html_format(x)
-  R6::R6Class(x)
-  RColorBrewer::brewer.pal(x)
-  rintrojs::introjs(x)
-  renv::activate(x)
-  rmarkdown::github_document(x)
-  shinyAce::is.empty(x)
-  shinybusy::add_busy_bar(x)
-  shinyWidgets::pickerInput(x)
-  shinyjs::disable(x)
-  terra::rast(x)
-  xml2::as_list(x)
-  zip::zipr(x)
+  bslib::accordion
+  DT::renderDataTable
+  dplyr::add_count
+  httr2::curl_help
+  leaflet.extras::removeDrawToolbar
+  mirai::mirai
+  markdown::html_format
+  R6::R6Class
+  RColorBrewer::brewer.pal
+  rintrojs::introjs
+  renv::activate
+  rmarkdown::github_document
+  shinyAce::is.empty
+  shinybusy::add_busy_bar
+  shinyWidgets::pickerInput
+  shinyjs::disable
+  terra::rast
+  xml2::as_list
+  zip::zipr
   return()
 }
 
