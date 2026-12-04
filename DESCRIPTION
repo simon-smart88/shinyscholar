@@ -51,6 +51,7 @@ Suggests:
     httr2,
     gargoyle,
     knitcitations,
+    later,
     leaflet (>= 2.0.2),
     leaflet.extras (>= 1.0.0),
     markdown,
