@@ -16,7 +16,7 @@ if (suggests){
 
   test_that("{testServer}: plot_hist module creates a histogram", {
     common <- test_common()
-    testServer(module_server("plot_hist"), args = list(common = common), {
+    shiny::testServer(module_server("plot_hist"), args = list(common = common), {
       # error when no raster loaded
       session$setInputs(bins = "20", pal = "YlOrRd", run = 1)
       expect_true(grepl("Please load a raster file", common$logger()))
