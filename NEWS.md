@@ -145,3 +145,4 @@ shinyscholar (development version)
 =============
 - Module tests now use `shiny::testServer()` instead of `{shinytest2}` so that a single module can be tested without starting the whole app. `tests/testthat/helper_module_server.R` provides `test_common()` to create a `common` object and `module_server()` to load a module for testing.
 - `create_template()` and `create_module()` create `helper_module_server.R` and module tests using `testServer()`. `{shinytest2}` remains available in templates for whole-app tests such as saving and loading.
+- `writeLog()` has a new `go_to` parameter which takes the id of a module to navigate to when an error alert is closed, e.g. `writeLog(common$logger, type = "error", "Please load a raster file", go_to = "select_user")`.
