@@ -75,12 +75,6 @@ if (suggests){
       session$setInputs(date = as.Date("2023-06-20"))
 
       session$setInputs(token = token, run = 2)
-      # wait for the task to complete and the results observer to run
-      while (common$tasks$select_async$status() == "running") {
-        later::run_now(1)
-        session$flushReact()
-      }
-      session$flushReact()
       expect_is(common$raster, "SpatRaster")
       expect_true(grepl("FAPAR data has been downloaded", common$logger()))
       expect_equal(common$meta$select_async$name, "FAPAR")
