@@ -61,7 +61,7 @@ templates of shiny apps, e.g. `{golem}` and `{rhino}` but these are more generic
 * **interactive**: includes an embedded zoomable `{leaflet}` map, sortable `{DF}` data tables, and visualizations of results
 * **instructive**: features guidance text that educates users about theoretical and analytical aspects of each step in the workflow
 * **reproducible**: users can download an `{rmarkdown}` .Rmd file that when run reproduces the analysis, and also save sessions and load them later
-* **reliable**: modules and their underlying functions are tested using `{testthat}` and `{shinytest2}`
+* **reliable**: modules and their underlying functions are tested using `{testthat}`, `shiny::testServer()` and `{shinytest2}`
 
 ## Use cases
 Shinyscholar is aimed towards creating applications for complex analyses that have several steps and where there may be multiple options for each step e.g. where the data is 
@@ -258,13 +258,42 @@ to be installed. Alternatively to run uninstalled changes, create a `load_file_p
 "Run App" button in Rstudio.
 
 #### Testing
-One test file for each module is created by `create_template()` and placed in `tests/testthat/`. It contains one unit test for the function which checks that it returns `NULL` and one end-to-end
-test which runs the app runs and that one of the objects in `common` remains set as `NULL`. During development of the modules, you should add tests to check the function runs as expected, returns
+One test file for each module is created by `create_template()` and placed in `tests/testthat/`. It contains one unit test for the function which checks that it returns `NULL` (or a list
+for asynchronous modules) and one module test which runs the module and checks that its trigger fires and that one of the objects in `common` remains set as `NULL`. During development of the modules, you should add tests to check the function runs as expected, returns
 errors when it cannot run and that the function runs when called from the app.
 
 ##### Unit tests
 Unit tests should be added for each function called by each module to ensure that it produces the intended output and returns errors appropriately. These tests are run in the conventional manner
 by `{testthat}`. 
+
+##### Module tests
+Modules can be tested without `{shinytest2}` by using `shiny::testServer()`, which runs the module server function directly without starting the app or a browser, so these tests are
+much faster and more reliable than end-to-end tests. Helper functions in `tests/testthat/helper_module_server.R` load the module and create a fresh `common` object, which can be populated
+with any objects the module requires. Inside the test, inputs are set with `session$setInputs()` and then the state of `common` can be checked directly:
+
+```R
+test_that("{testServer}: plot_hist module creates a histogram", {
+  common <- test_common()
+  shiny::testServer(module_server("plot_hist"), args = list(common = common), {
+    # error when no raster loaded
+    session$setInputs(bins = "20", pal = "YlOrRd", run = 1)
+    expect_true(grepl("Please load a raster file", common$logger()))
+    expect_null(common$histogram)
+
+    # objects can be added to common inside the test
+    common$raster <- raster
+    common$meta$select_user$name <- "bio"
+    session$setInputs(run = 2)
+    expect_is(common$histogram, "function")
+    expect_equal(common$meta$plot_hist$bins, 20)
+    expect_is(output$hist, "list")
+    expect_equal(session$returned$save(), list(bins = "20", pal = "YlOrRd"))
+  })
+})
+```
+
+JavaScript is not run inside these tests, so functionality relying on it (e.g. `{shinyjs}`) needs to be tested end-to-end. As the package needs to be loaded for the helpers to work,
+tests should be run using `devtools::test()` or `devtools::test_active_file()`.
 
 ##### End-to-end testing
 End-to-end testing is used to validate that the app itself functions and uses `{shinytest2}`. Tests can be recorded using `shinytest2::record_test()` but the snapshot functionality of the package
@@ -329,8 +358,11 @@ object returned by the function should be checked and either passed to `common$l
 In the default implementation, only the mapping function of the currently selected module can be called, which prevents the result of an asynchronous task being added to the map. 
 Instead `map` is passed as an argument to the module server function and then called once the result has been produced using `do.call("<identifier>_module_map", list(map, common))`.
 
-##### End-to-end testing
-The task needs to started using `app$click(selector = "#<identifier>-run")`. `{shinytest2}` cannot detect that an asynchronous task is running and so the `timeout` parameter of 
+##### Testing
+Asynchronous modules can be tested with `shiny::testServer()` in exactly the same way as other modules. After each call to `session$setInputs()`, the helpers wait for any running tasks
+in `common$tasks` to complete and for the results to be loaded into `common`, so no extra code is needed in the test.
+
+For end-to-end tests using `{shinytest2}`, the task needs to started using `app$click(selector = "#<identifier>-run")`. `{shinytest2}` cannot detect that an asynchronous task is running and so the `timeout` parameter of 
 `shinytest2::AppDriver()` must be set to allow sufficient time for the function to run. An `input` value should be set inside `results` using 
 `shinyjs::runjs("Shiny.setInputValue('<identifier>-complete', 'complete');")` which can then be detected inside the test using `app$wait_for_value(input = "<identifier>-complete")` 
 to indicate that the task has completed.

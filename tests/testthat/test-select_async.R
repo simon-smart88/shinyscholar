@@ -51,16 +51,35 @@ if (suggests){
     }
   })
 
-  test_that("{shinytest2} recording: e2e_select_query", {
+  test_that("{testServer}: select_async module returns errors before running", {
+    withr::local_envvar(NASA_username = "")
+    common <- test_common()
+    shiny::testServer(module_server("select_async"), args = list(common = common), {
+      session$setInputs(date = as.Date("2023-06-20"), run = 1)
+      expect_true(grepl("Please draw a rectangle on the map", common$logger()))
+
+      common$poly <- poly_matrix
+      session$setInputs(token = "not_a_token", run = 2)
+      expect_true(grepl("That doesn't look like a valid NASA bearer token", common$logger()))
+      expect_null(common$raster)
+    })
+  })
+
+  test_that("{testServer}: select_async module loads data into common", {
     skip_on_ci()
     skip_on_cran()
-    if (!is.null(check_live)){
-      rerun_test("select_async_test", list(save_path = save_path))
-      common <- readRDS(save_path)
-      common$raster <- terra::unwrap(common$raster)
-      expect_equal(is.null(common$poly), FALSE)
+    skip_if(!is_local || is.null(check_live))
+    common <- test_common(poly = poly_matrix)
+    map <- leaflet::leafletProxy("map", session = shiny::MockShinySession$new())
+    shiny::testServer(module_server("select_async"), args = list(common = common, map = map), {
+      session$setInputs(date = as.Date("2023-06-20"))
+
+      session$setInputs(token = token, run = 2)
       expect_is(common$raster, "SpatRaster")
+      expect_true(grepl("FAPAR data has been downloaded", common$logger()))
       expect_equal(common$meta$select_async$name, "FAPAR")
-    }
+      expect_equal(common$meta$select_async$date, "2023-06-20")
+      expect_equal(common$meta$select_async$poly, poly_matrix)
+    })
   })
 }

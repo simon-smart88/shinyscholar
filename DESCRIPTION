@@ -51,6 +51,7 @@ Suggests:
     httr2,
     gargoyle,
     knitcitations,
+    later,
     leaflet (>= 2.0.2),
     leaflet.extras (>= 1.0.0),
     markdown,
@@ -76,5 +77,5 @@ License: GPL-3
 URL: https://simon-smart88.github.io/shinyscholar/
 BugReports: https://github.com/simon-smart88/shinyscholar/issues
 Encoding: UTF-8
-RoxygenNote: 7.3.3
 Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.1

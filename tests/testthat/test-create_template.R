@@ -155,6 +155,8 @@ test_that("Check create template function works as expected", {
     expect_true(file.exists(file.path(directory, name, "inst", "shiny", "modules", "select_user.Rmd")))
     expect_true(file.exists(file.path(directory, name, "inst", "shiny", "modules", "select_user.yml")))
     expect_true(file.exists(file.path(directory, name, "inst", "shiny", "modules", "select_user.md")))
+    expect_true(file.exists(file.path(directory, name, "tests", "testthat", "helper_module_server.R")))
+    expect_true(file.exists(file.path(directory, name, "tests", "testthat", "test-select_user.R")))
 
     if (suggests){
       devtools::document(file.path(directory, name))
