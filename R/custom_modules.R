@@ -140,11 +140,23 @@ create_module <- function(id, dir, map = FALSE, result = FALSE, rmd = FALSE, sav
     list(app_library = app_library,
          component = sub("_.*", "", id),
          module = id,
-         common_object = common_object)
+         common_object = common_object,
+         async = async)
   )
 
   test_lines <- tidy_purl(test_params)
   writeLines(test_lines, file.path(dir, "tests", "testthat", paste0("test-", id, ".R")))
+
+  # create the helpers used by the tests if they don't exist e.g. in apps
+  # created with older versions
+  helper_path <- file.path(dir, "tests", "testthat", "helper_module_server.R")
+  if (!file.exists(helper_path)){
+    helper_params <- c(
+      file = system.file("app_skeleton", "helper_module_server.Rmd", package = "shinyscholar"),
+      list(app_library = app_library)
+    )
+    writeLines(tidy_purl(helper_params), helper_path)
+  }
 
   if (!init){
     # add map to async apps that contain a map

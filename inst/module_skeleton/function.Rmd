@@ -19,12 +19,12 @@
 #' @description Does x
 #' @param x x
 #' @param async logical. Whether the function is being run asynchronously
-#' @return NULL
+#' @return a list containing the results
 #' @examples {
 #' y <- {{id}}(1)  
 #' }
 #' @export
 {{id}} <- function(x, async = FALSE){
-  NULL
+  list()
 }
 ```

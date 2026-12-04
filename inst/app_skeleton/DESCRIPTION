@@ -23,6 +23,7 @@ Imports:
     shinyWidgets (>= 0.6.0),
     tools
 Suggests: 
+    later,
     shinytest2,
     testthat
 License: GPL-3

@@ -140,3 +140,8 @@ shinyscholar 0.4.5
 - `create_module()` updates the module `.yml` and `global.R` so that the app runs
 - `reset_data()`, `show_loading_modal()`, `close_loading_modal()`, `show_map()`, `show_results()` and `show_table()` have been moved from `R/helper_functions` to `inst/shiny/ui_helpers.R` and are no longer exported
 
+
+shinyscholar (development version)
+=============
+- Module tests now use `shiny::testServer()` instead of `{shinytest2}` so that a single module can be tested without starting the whole app. `tests/testthat/helper_module_server.R` provides `test_common()` to create a `common` object and `module_server()` to load a module for testing.
+- `create_template()` and `create_module()` create `helper_module_server.R` and module tests using `testServer()`. `{shinytest2}` remains available in templates for whole-app tests such as saving and loading.
