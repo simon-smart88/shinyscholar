@@ -74,10 +74,12 @@ spurious <- function(x) {
 #' @param logger The logger to write the text to. Can be `NULL` or a function
 #' @param ... Messages to write to the logger
 #' @param type One of `default`, `info`, `error`, `warning`
+#' @param go_to character. The id of a module to navigate to when the alert is closed
+#' e.g. `select_user`. Only used when `type = "error"`
 #' @returns No return value, called for side effects
 #' @keywords internal
 #' @export
-writeLog <- function(logger, ..., type = "default") {
+writeLog <- function(logger, ..., type = "default", go_to = NULL) {
   if (is.null(logger)) {
     if (type == "error") {
       stop(paste0(..., collapse = ""), call. = FALSE)
@@ -102,12 +104,23 @@ writeLog <- function(logger, ..., type = "default") {
       }
       pre <- paste0(shiny::icon("info", class = "log_info"), " ")
     } else if (type == "error") {
+      # navigate to the selected module when the alert is closed
+      callbackJS <- NULL
+      if (!is.null(go_to)) {
+        component <- sub("_.*", "", go_to)
+        callbackJS <- paste0("function() {
+          document.querySelector('a[data-value=\"", component, "\"]').click();
+          document.querySelector('input[value=\"", go_to, "\"]').click();
+        }")
+      }
       if (nchar(...) < 80){
         shinyalert::shinyalert(...,
-                               type = "error")
+                               type = "error",
+                               callbackJS = callbackJS)
       } else {
         shinyalert::shinyalert("Please, check Log window for more information ",
-                               type = "error")
+                               type = "error",
+                               callbackJS = callbackJS)
       }
       pre <- paste0(shiny::icon("xmark", class = "log_error"), " ")
     } else if (type == "warning") {
