@@ -127,7 +127,6 @@ metadata <- function(folder_path, module = NULL){
       to_rmd_file <- list()
 
       to_server <- append(to_server, glue::glue("      common$meta${module_name}$used <- TRUE"))
-      to_rmd_func <- append(to_rmd_func, glue::glue("  {module_name}_knit = !is.null(common$meta${module_name}$used)"))
 
       # loop through the objects and create lines in the module server, rmd function and rmd file for each
       for (row in 1:nrow(objects)){
@@ -163,14 +162,14 @@ metadata <- function(folder_path, module = NULL){
     }
 
     server_lines <- paste(unique(to_server), collapse = " \n      ")
-    rmd_func_lines <- paste(unique(to_rmd_func), collapse = ", \n  ")
+    rmd_func_lines <- paste0("  ", paste(unique(to_rmd_func), collapse = ", \n  "))
     rmd_func_lines  <- paste0(c(rmd_func_lines,")"), collapse = "")
     rmd_file_lines <- paste(unique(to_rmd_file), collapse = "\n")
 
     rmd_file <- paste0(target, "md")
     rmd_lines <- readLines(file.path(module_path, rmd_file))
-    rmd_target <- paste0("* echo = \\{\\{",module_name,"_knit\\}\\}, include = \\{\\{",module_name,"_knit\\}\\}*")
-    rmd_file_start <- grep(rmd_target, rmd_lines)
+    # insert the variables at the start of the first R chunk
+    rmd_file_start <- grep("^```\\{r", rmd_lines)[1]
 
     lines <- append(lines, server_lines, meta_start)
     rmd_func_start <- grep("*module_rmd <- function(common)*", lines) #update after insert

@@ -15,110 +15,56 @@ rep_markdown_module_server <- function(id, common, parent_session, map, COMPONEN
         paste0("shinyscholar-session-", Sys.Date(), input$rmdFileType)
       },
       content = function(file) {
-        md_files <- c()
-        md_intro_file <- tempfile(pattern = "intro_", fileext = ".md")
-        rmarkdown::render("Rmd/userReport_intro.Rmd",
-                          output_format = rmarkdown::github_document(html_preview = FALSE),
-                          output_file = md_intro_file,
-                          clean = TRUE,
-                          encoding = "UTF-8")
-        md_files <- c(md_files, md_intro_file)
-
-        module_rmds <- NULL
-        #force rep_renv to beginning
+        # modules in the order they appear in the app, with rep first so that
+        # the environment is restored before running the analysis
         components <- names(COMPONENT_MODULES)
-        components <- c("rep", components[components != c("rep")])
-        for (component in components) {
-          for (module in COMPONENT_MODULES[[component]]) {
-            rmd_file <- module$rmd_file
-            rmd_function <- module$rmd_function
-            if (is.null(rmd_file)) next
-            if (is.null(rmd_function)) {
-              rmd_vars <- list()
-            } else {
-              rmd_vars <- do.call(rmd_function, list(common))
-            }
-            knit_params <- c(
-              file = rmd_file,
-              lapply(rmd_vars, printVecAsis)
-            )
-            module_rmd <- do.call(knitr::knit_expand, knit_params)
+        components <- c("rep", components[components != "rep"])
+        modules <- unlist(unname(COMPONENT_MODULES[components]), recursive = FALSE)
 
-            module_rmd_file <- tempfile(pattern = paste0(module$id, "_"),
-                                        fileext = ".Rmd")
-            writeLines(module_rmd, module_rmd_file)
-            module_rmds <- c(module_rmds, module_rmd_file)
+        # only include modules that have been used and have an Rmd
+        used <- Filter(function(module) {
+          module$id %in% names(common$meta) && !is.null(module$rmd_file)
+        }, modules)
+
+        module_rmds <- lapply(used, function(module) {
+          rmd_vars <- list()
+          if (!is.null(module$rmd_function)) {
+            rmd_vars <- do.call(module$rmd_function, list(common))
           }
+          knit_params <- c(file = module$rmd_file, lapply(rmd_vars, printVecAsis))
+          c(do.call(knitr::knit_expand, knit_params), "")
+        })
+
+        intro_rmd <- knitr::knit_expand("Rmd/userReport_intro.Rmd", date = Sys.Date())
+        rmd <- unlist(strsplit(c(intro_rmd, "", unlist(module_rmds)), "\n"))
+
+        # split very long lines e.g. from large vectors as R can't run them
+        long_lines <- which(nchar(rmd) > 4000)
+        for (l in rev(long_lines)) {
+          rmd <- append(rmd[-l], strwrap(rmd[l], 4000), l - 1)
         }
 
-        module_md_file <- tempfile(pattern = paste0(module$id, "_"),
-                                   fileext = ".md")
-        rmarkdown::render(input = "Rmd/userReport_module.Rmd",
-                          params = list(child_rmds = module_rmds),
-                          output_format = rmarkdown::github_document(html_preview = FALSE),
-                          output_file = module_md_file,
-                          clean = TRUE,
-                          encoding = "UTF-8")
-        md_files <- c(md_files, module_md_file)
+        rmd_file <- tempfile(pattern = "session_", fileext = ".Rmd")
+        writeLines(rmd, rmd_file, useBytes = TRUE)
 
-        combined_md <-
-          md_files |>
-          lapply(readLines) |>
-          lapply(paste, collapse = "\n") |>
-          paste(collapse = "\n\n")
-
-        result_file <- tempfile(pattern = "result_", fileext = input$rmdFileType)
         if (input$rmdFileType == ".Rmd") {
-          combined_rmd <- gsub("``` r", "```{r}", combined_md)
-          combined_rmd <- unlist(strsplit(combined_rmd , "\n"))
-
-          # add title section
-          header <- c("---", paste0("title: ", combined_rmd[1]), "---")
-          combined_rmd <- append(combined_rmd, header, after = 0)
-          combined_rmd <- combined_rmd[-c(4, 5)]
-
-          # convert chunk control lines
-          chunk_control_lines <- grep("\\{r,", combined_rmd)
-          if (length(chunk_control_lines) > 0){
-            chunk_starts <- grep("```\\{r\\}", combined_rmd)
-            chunks_to_remove <- NA
-            for (i in seq_along(chunk_control_lines)) {
-              chunks_to_remove[i] <- min(chunk_starts[chunk_starts > chunk_control_lines[i]])
-            }
-            if (any(!is.na(chunks_to_remove))){
-              combined_rmd <- combined_rmd[-chunks_to_remove]
-            }
-            combined_rmd <- gsub("\\{r,", "```{r,", combined_rmd)
-          }
-
-          # fix any very long lines
-          long_lines <- which(nchar(combined_rmd) > 4000)
-          for (l in long_lines){
-            split_lines <- strwrap(combined_rmd[l], 4000)
-            combined_rmd <- combined_rmd[-l]
-            combined_rmd <- append(combined_rmd, split_lines, l-1)
-          }
-
-          writeLines(combined_rmd, result_file, useBytes = TRUE)
+          file.copy(rmd_file, file, overwrite = TRUE)
         } else {
-          combined_md_file <- tempfile(pattern = "combined_", fileext = ".md")
-          writeLines(combined_md, combined_md_file)
-          rmarkdown::render(
-            input = combined_md_file,
-            output_format =
-              switch(
-                input$rmdFileType,
-                ".pdf" = rmarkdown::pdf_document(),
-                ".html" = rmarkdown::html_document(),
-                ".docx" = rmarkdown::word_document()
-              ),
-            output_file = result_file,
-            clean = TRUE,
-            encoding = "UTF-8"
+          output_format <- switch(
+            input$rmdFileType,
+            ".pdf" = rmarkdown::pdf_document(),
+            ".html" = rmarkdown::html_document(),
+            ".docx" = rmarkdown::word_document()
           )
+          # show the code without running it
+          output_format$knitr$opts_chunk$eval <- FALSE
+          result_file <- rmarkdown::render(rmd_file,
+                                           output_format = output_format,
+                                           output_dir = tempdir(),
+                                           quiet = TRUE,
+                                           encoding = "UTF-8")
+          file.rename(result_file, file)
         }
-
-        file.rename(result_file, file)
       }
     )
 

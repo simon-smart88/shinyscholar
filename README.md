@@ -140,8 +140,7 @@ This creates a directory with the following structure:
 │       │   ├── text_intro_tab.Rmd                              Sidebar on intro tab
 │       │   ├── text_loadsesh.Rmd                               Guidance for loading
 │       │   ├── text_team.Rmd                                   Lists developers
-│       │   ├── userReport_intro.Rmd                            Introduction to markdown
-│       │   └── userReport_module.Rmd                           
+│       │   └── userReport_intro.Rmd                            Introduction to markdown
 │       └── www
 │           ├── css
 │           │   └── styles.css
@@ -209,7 +208,8 @@ If `include_map` is `TRUE` and `modules$map` is `TRUE`, the module contains a `<
 functions can be piped to it e.g. `map |> addRasterImage()` 
 
 If `modules$rmd` is `TRUE`, the module contains a `<identifier>_module_rmd` function, which creates a list of objects which are passed to the module's .Rmd file to reproduce the step in the
-analysis. The first `<identifier>_knit` object is a boolean used to control whether or not the module has been used and therefore whether the markdown should be included in the user's markdown.
+analysis. The module's markdown is only included in the user's markdown if the module has been used, which is determined by whether the module has stored any
+metadata in `common$meta$<identifier>`.
 Writing this code can be semi-automated using the `metadata()` function once you have finished developing the module.
 
 ##### .Rmd

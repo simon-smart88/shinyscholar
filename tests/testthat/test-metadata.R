@@ -62,7 +62,6 @@ test_that("Check metadata function adds lines as expected", {
   expect_true(any(grepl("*common\\$meta\\$test_test\\$single_quote <- input\\$single_quote*", r_out)))
   expect_true(any(grepl("*common\\$meta\\$test_test\\$switch <- input\\$switch*", r_out)))
 
-  expect_true(any(grepl("*test_test_knit = !is.null\\(common\\$meta\\$test_test\\$used\\),*", r_out)))
   expect_true(any(grepl("*test_test_checkbox = common\\$meta\\$test_test\\$checkbox,*", r_out)))
   expect_true(any(grepl("*test_test_checkboxgroup = common\\$meta\\$test_test\\$checkboxgroup,*", r_out)))
   expect_true(any(grepl("*test_test_date = common\\$meta\\$test_test\\$date,*", r_out)))

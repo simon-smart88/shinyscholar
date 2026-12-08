@@ -93,7 +93,6 @@ plot_semi_module_result <- function(id) {
 plot_semi_module_rmd <- function(common) {
   # Variables used in the module's Rmd code
   list(
-    plot_semi_knit = !is.null(common$meta$plot_semi$used),
     plot_semi_bins = common$meta$plot_semi$bins,
     plot_semi_pal = common$meta$plot_semi$pal,
     plot_semi_name = common$meta$plot_semi$name
