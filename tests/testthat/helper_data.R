@@ -55,9 +55,10 @@ if (suggests){
   poly_matrix_sea <- matrix(c(-20, -20, -19.5, -19.5, -20, 52, 52.5, 52.5, 52, 52), ncol=2)
   colnames(poly_matrix_sea) <- c('longitude', 'latitude')
 
-  if (is_local){
-    check_live <- suppressWarnings(check_url("https://ladsweb.modaps.eosdis.nasa.gov/api/v2/content/archives"))
-    token <- get_nasa_token(Sys.getenv("NASA_username"), Sys.getenv("NASA_password"))
+  # check whether the FAPAR API is available, but avoid the request on CRAN
+  check_live <- NULL
+  if (identical(Sys.getenv("NOT_CRAN"), "true")){
+    check_live <- suppressWarnings(check_url("https://modis.ornl.gov/rst/api/v1/products"))
   }
 
   raster_path <- list.files(system.file("extdata", "wc", package = "shinyscholar"),
