@@ -2,7 +2,15 @@
 title: shinyscholar session {{date}}
 ---
 
-Please find below the R code history from your *shinyscholar* v0.4.5 session. 
+Please find below the R code history from your *shinyscholar* v0.5.0 session. 
+
+```{r, include=FALSE}
+library(knitr)
+knit_engines$set(asis = function(options) {
+  if (options$echo && options$eval) knit_child(text = options$code)
+})
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, eval = FALSE)
+```
 
 You can reproduce your session results by running this R Markdown file in RStudio. 
 

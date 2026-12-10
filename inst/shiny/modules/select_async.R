@@ -6,7 +6,6 @@ select_async_module_ui <- function(id) {
               min = "2005-01-01",
               max = as.character(Sys.Date()-20),
               value = as.character(Sys.Date()-20)),
-    uiOutput(ns("token_out")),
     actionButton(ns("random"), "Pick a random location", icon = icon("random")),
     input_task_button(ns("run"), "Load imagery", type = "default", icon = icon("arrow-turn-down"))
   )
@@ -29,21 +28,6 @@ select_async_module_server <- function(id, common, parent_session, map) {
     } else {
       common$logger |> writeLog(type = "error", "Something went wrong requesting a random location")
     }
-  })
-
-  # use the environmental variable if set, if not display box to enter it
-  output$token_out <- renderUI({
-    if (Sys.getenv("NASA_username") == ""){
-      textInput(session$ns("token"), "NASA Earthdata token")}
-  })
-
-  token <- reactive({
-    if (Sys.getenv("NASA_username") != ""){
-      token = get_nasa_token(Sys.getenv("NASA_username"), Sys.getenv("NASA_password"))
-    } else {
-      token = input$token
-    }
-    token
   })
 
   #create the asynchronous task
@@ -77,22 +61,16 @@ select_async_module_server <- function(id, common, parent_session, map) {
       return()
     }
 
-    if (nchar(token()) < 200){
-      common$logger |> writeLog(type = "error", "That doesn't look like a valid NASA bearer token")
-      return()
-    }
-
     # FUNCTION CALL ####
     common$logger |> writeLog(type = "starting", "Starting to download FAPAR data")
 
     # invoke the async task
-    common$tasks$select_async$invoke(common$poly, as.character(input$date), token(), TRUE)
+    common$tasks$select_async$invoke(common$poly, as.character(input$date), TRUE)
     # reactivate the results observer if it has already been used
     results$resume()
 
     # METADATA ####
     common$meta$select_async$date <- as.character(input$date)
-    common$meta$select_async$token <- input$token
     common$meta$select_async$poly <- common$poly
     common$meta$select_async$name <- "FAPAR"
     common$meta$select_async$used <- TRUE
@@ -113,7 +91,9 @@ select_async_module_server <- function(id, common, parent_session, map) {
       common$raster <- raster
 
       common$logger |> writeLog(type = "complete", "FAPAR data has been downloaded")
-      common$logger |> writeLog(result$message)
+      if (!is.null(result$message)) {
+        common$logger |> writeLog(result$message)
+      }
 
       # TRIGGER
       trigger("select_async")
@@ -133,14 +113,12 @@ select_async_module_server <- function(id, common, parent_session, map) {
     save = function() {list(
       ### Manual save start
       ### Manual save end
-      date = input$date,
-      token = input$token)
+      date = input$date)
     },
     load = function(state) {
       ### Manual load start
       ### Manual load end
       updateDateInput(session, "date", value = state$date)
-      updateTextInput(session, "token", value = state$token)
     }
   ))
 })
@@ -160,7 +138,7 @@ select_async_module_map <- function(map, common) {
     clearGroup(name) |>
     removeControl(name) |>
     addRasterImage(common$raster, colors = color_bins, group = name) |>
-    addTiles(urlTemplate = "", attribution = "MODIS data via LAADS DAAC") |>
+    addTiles(urlTemplate = "", attribution = "MODIS data via ORNL DAAC") |>
     fitBounds(lng1 = ex[[1]], lng2 = ex[[2]], lat1 = ex[[3]], lat2 = ex[[4]]) |>
     addLegend(position = "bottomright", pal = color_bins, values = terra::values(common$raster),
               group = name, title = name, layer = name) |>
@@ -172,7 +150,6 @@ select_async_module_rmd <- function(common) {
   list(
     select_async_date = common$meta$select_async$date,
     select_async_poly = common$meta$select_async$poly,
-    select_async_name = common$meta$select_async$name,
-    select_async_token = common$meta$select_async$token
+    select_async_name = common$meta$select_async$name
   )
 }
