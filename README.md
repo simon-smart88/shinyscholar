@@ -1,10 +1,9 @@
-# shinyscholar (v0.4.5)
+# shinyscholar (v0.5.0)
 
 [![R CMD check](https://github.com/simon-smart88/shinyscholar/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/simon-smart88/shinyscholar/actions/workflows/R-CMD-check.yaml)
 [![CRAN Status](https://www.r-pkg.org/badges/version/shinyscholar)](https://cran.r-project.org/package=shinyscholar)
 [![CRAN Downloads](https://cranlogs.r-pkg.org/badges/shinyscholar)](https://cran.r-project.org/package=shinyscholar)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.15078704.svg)](https://doi.org/10.5281/zenodo.15078704)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/simon-smart88/shinyscholar)
 
 <img src="https://raw.githubusercontent.com/simon-smart88/shinyscholar/master/inst/shiny/www/logo.png" width="259" height="300" align="right" style="border:10px solid white;">
 
@@ -67,6 +66,15 @@ templates of shiny apps, e.g. `{golem}` and `{rhino}` but these are more generic
 Shinyscholar is aimed towards creating applications for complex analyses that have several steps and where there may be multiple options for each step e.g. where the data is 
 sourced from, which model is used or how the results are plotted. It is probably not suitable for use if you have never developed a shiny app before, but if you have developed 
 a simple app which is growing in complexity, it should be fairly straightforward to migrate your code across. 
+
+### Examples
+
+In addition to Wallace, two applications have been developed using shinyscholar as a template:
+
+* *Disagapp* is for conducting disaggregation regression analyses, used to generate high resolution predictions from data aggregated at a county or state level. 
+The repository is at https://github.com/simon-smart88/disagapp and it is deployed to https://disagapp.le.ac.uk/ 
+* *MetaInsight* is for conducting network meta-analyses, used to determine the most effective medical treatment where multiple options exist. 
+The repository is at https://github.com/CRSU-Apps/MetaInsight/ and it is deployed to https://crsu.shinyapps.io/MetaInsight/ 
 
 ## Using shinyscholar as a template
 
