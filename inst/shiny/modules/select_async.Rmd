@@ -1,8 +1,6 @@
-```{asis, echo = {{select_async_knit}}, eval = {{select_async_knit}}, include = {{select_async_knit}}}
 Loads the raster image for the area selected on the map
-```
 
-```{r, echo = {{select_async_knit}}, include = {{select_async_knit}}}
+```{r}
 poly <- {{select_async_poly}}
 raster <- select_async(poly, {{select_async_date}})$raster
 raster_name <- {{select_async_name}}

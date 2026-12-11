@@ -1,8 +1,6 @@
-```{asis, echo = {{select_user_knit}}, eval = {{select_user_knit}}, include = {{select_user_knit}}}
 Uploads the user-specified raster image. If the raster is not in the current working directory, please provide the path to the directory.
-```
 
-```{r, echo = {{select_user_knit}}, include = {{select_user_knit}}}
+```{r}
 raster_directory <- ""
 raster <- select_user(file.path(raster_directory, {{select_user_path}}))
 raster_name <- {{select_user_name}}

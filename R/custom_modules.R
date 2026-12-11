@@ -96,10 +96,6 @@ create_module <- function(id, dir, map = FALSE, result = FALSE, rmd = FALSE, sav
   if (rmd) {
     file.copy(system.file("module_skeleton", "skeleton.Rmd", package = "shinyscholar"),
               file.path(module_dir, glue::glue("{id}.Rmd")), overwrite = TRUE)
-    # add the module ID
-    rmd_file <- readLines(file.path(module_dir, glue::glue("{id}.Rmd")))
-    rmd_file <- gsub("moduleID_knit", glue::glue("{id}_knit"), rmd_file)
-    writeLines(rmd_file, file.path(module_dir, glue::glue("{id}.Rmd")))
   }
 
   # create the main module file with the custom options

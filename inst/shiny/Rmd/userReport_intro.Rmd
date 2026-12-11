@@ -1,14 +1,6 @@
 ---
-title: shinyscholar session `r Sys.Date()`
+title: shinyscholar session {{date}}
 ---
-
-```{r, include=FALSE}
-library(knitr)
-knit_engines$set(asis = function(options) {
-  if (options$echo && options$eval) knit_child(text = options$code)
-})
-knitr::opts_chunk$set(message = FALSE, warning = FALSE, eval = FALSE)
-```
 
 Please find below the R code history from your *shinyscholar* v0.5.0 session. 
 
@@ -30,4 +22,3 @@ library(shinyscholar)
 The *shinyscholar* session code .Rmd file is composed of a chain of module functions that are internal to *shinyscholar*. Each of these functions corresponds to a single module that the user ran during the session. To see the internal code for these module functions, click on the links in the .Rmd file. Users are encouraged to write custom code in the .Rmd directly to modify their analysis, and even modify the module function code to further customize. To see the source code for any module function, just type its name into the R console and press Return.
 
 Your analyses are below.
-

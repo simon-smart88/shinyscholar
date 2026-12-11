@@ -1,11 +1,6 @@
-```{asis, echo = {{plot_hist_knit}}, eval = {{plot_hist_knit}}, include = {{plot_hist_knit}}}
 Plots the data as a histogram
-```
 
-```{asis, echo = {{plot_hist_knit}}, eval = {{plot_hist_knit}}, include = {{plot_hist_knit}}}
-{r, fig.width = 8, fig.height = 5}
-```
-```{r, echo = {{plot_hist_knit}}, include = {{plot_hist_knit}}}
+```{r, fig.width = 8, fig.height = 5}
 histogram <- plot_hist(raster, {{plot_hist_bins}}, {{plot_hist_pal}}, {{plot_hist_name}})
 histogram()
 ```

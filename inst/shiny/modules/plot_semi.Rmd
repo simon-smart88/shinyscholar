@@ -1,8 +1,6 @@
-```{asis, echo = {{plot_semi_knit}}, eval = {{plot_semi_knit}}, include = {{plot_semi_knit}}}
 Plots the data as a histogram
-```
 
-```{r, echo = {{plot_semi_knit}}, include = {{plot_semi_knit}}}
+```{r}
 histogram <- plot_hist(raster, {{plot_semi_bins}}, {{plot_semi_pal}}, {{plot_semi_name}})
 histogram()
 ```

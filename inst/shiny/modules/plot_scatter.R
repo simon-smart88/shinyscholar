@@ -76,7 +76,6 @@ plot_scatter_module_result <- function(id) {
 plot_scatter_module_rmd <- function(common) {
   # Variables used in the module's Rmd code
   list(
-      plot_scatter_knit = !is.null(common$scatterplot),
       plot_scatter_axis = common$meta$plot_scatter$axis,
       plot_scatter_sample = common$meta$plot_scatter$sample,
       plot_scatter_name = common$meta$plot_scatter$name)

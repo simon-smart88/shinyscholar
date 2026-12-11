@@ -29,10 +29,6 @@ plot_auto_module_server <- function(id, common, parent_session, map) {
     histogram <- plot_hist(common$raster, as.numeric(input$bins), input$pal, raster_name, common$logger)
     # LOAD INTO COMMON ####
     common$histogram_auto <- histogram
-    # METADATA ####
-    common$meta$plot_auto$bins <- as.numeric(input$bins)
-    common$meta$plot_auto$pal <- input$pal
-    common$meta$plot_auto$name <- c(common$meta$select_query$name, common$meta$select_async$name, common$meta$select_user$name)
     # TRIGGER ####
     trigger("plot_auto")
     shinyjs::show("download")
@@ -41,8 +37,14 @@ plot_auto_module_server <- function(id, common, parent_session, map) {
   output$hist <- renderPlot({
     watch("plot_auto")
     req(common$histogram_auto)
-    # Included here so that the module is only 'used' if the results are rendered
-    common$meta$plot_auto$used <- TRUE
+    # METADATA ####
+    # Stored here rather than when the histogram is created so that the module
+    # is only included in the session code if the histogram has been viewed
+    isolate({
+      common$meta$plot_auto$bins <- as.numeric(input$bins)
+      common$meta$plot_auto$pal <- input$pal
+      common$meta$plot_auto$name <- c(common$meta$select_query$name, common$meta$select_async$name, common$meta$select_user$name)
+    })
     common$histogram_auto()
   })
 
@@ -83,7 +85,6 @@ plot_auto_module_result <- function(id) {
 plot_auto_module_rmd <- function(common) {
   # Variables used in the module's Rmd code
   list(
-    plot_auto_knit = !is.null(common$meta$plot_auto$used),
     plot_auto_bins = common$meta$plot_auto$bins,
     plot_auto_pal = common$meta$plot_auto$pal,
     plot_auto_name = common$meta$plot_auto$name

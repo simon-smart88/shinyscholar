@@ -13,15 +13,15 @@ if (suggests){
       gargoyle::trigger("select_user")
       session$flushReact()
       expect_is(common$histogram_auto, "function")
+      # metadata is stored when the plot is rendered
+      expect_is(output$hist, "list")
       expect_equal(common$meta$plot_auto$bins, 20)
+      expect_equal(common$meta$plot_auto$name, "bio")
 
       # changing inputs reruns the module
       session$setInputs(bins = "50")
-      expect_equal(common$meta$plot_auto$bins, 50)
-
-      # used is set when the plot is rendered
       expect_is(output$hist, "list")
-      expect_true(common$meta$plot_auto$used)
+      expect_equal(common$meta$plot_auto$bins, 50)
     })
   })
 }
