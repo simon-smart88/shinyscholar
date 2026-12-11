@@ -215,14 +215,14 @@ As in the `<identifier>_module_ui` function, the object ids need wrapping inside
 If `include_map` is `TRUE` and `modules$map` is `TRUE`, the module contains a `<identifier>_module_map` function. `map` is a `leafletProxy()` object created in the main server function so leaflet
 functions can be piped to it e.g. `map |> addRasterImage()` 
 
-If `modules$rmd` is `TRUE`, the module contains a `<identifier>_module_rmd` function, which creates a list of objects which are passed to the module's .qmd file to reproduce the step in the
+If `modules$rmd` is `TRUE`, the module contains a `<identifier>_module_qmd` function, which creates a list of objects which are passed to the module's .qmd file to reproduce the step in the
 analysis. The module's markdown is only included in the user's markdown if the module has been used, which is determined by whether the module has stored any
 metadata in `common$meta$<identifier>`.
 Writing this code can be semi-automated using the `metadata()` function once you have finished developing the module.
 
 ##### .qmd
-This is a template for the Quarto document that can be used to reproduce the module. Objects from the `*_module_rmd` function are passed into this template when the user downloads the 
-report. If `module_setting` is added to the list in `*_module_rmd` then the value will be substituted for `{{module_setting}}` inside the .qmd. Values are inserted using `dput()` so character 
+This is a template for the Quarto document that can be used to reproduce the module. Objects from the `*_module_qmd` function are passed into this template when the user downloads the 
+report. If `module_setting` is added to the list in `*_module_qmd` then the value will be substituted for `{{module_setting}}` inside the .qmd. Values are inserted using `dput()` so character 
 strings are quoted automatically.
 
 ##### .md

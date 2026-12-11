@@ -8,10 +8,10 @@ if (suggests){
       stats::setNames(lapply(component_ids, function(id) {
         env <- new.env(parent = module_parent_env)
         sys.source(file.path(app_dir, "modules", paste0(id, ".R")), envir = env)
-        rmd_function <- paste0(id, "_module_rmd")
+        qmd_function <- paste0(id, "_module_qmd")
         list(id = id,
              qmd_file = file.path(app_dir, "modules", paste0(id, ".qmd")),
-             rmd_function = if (exists(rmd_function, envir = env)) get(rmd_function, envir = env))
+             qmd_function = if (exists(qmd_function, envir = env)) get(qmd_function, envir = env))
       }), component_ids)
     })
     stats::setNames(modules, components)

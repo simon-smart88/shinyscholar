@@ -103,11 +103,11 @@ metadata <- function(folder_path, module = NULL){
                       ncol = 2)
 
     meta_start <- grep("*# METADATA ####*", lines)
-    rmd_func_start <- grep("*module_rmd <- function(common)*", lines)
+    qmd_func_start <- grep("*module_qmd <- function(common)*", lines)
     check_for_existing <- grep("*common\\$meta*", lines)
 
-    if (length(rmd_func_start) == 0){
-      warning(glue::glue("The {module_name}_module_rmd function could not be located"))
+    if (length(qmd_func_start) == 0){
+      warning(glue::glue("The {module_name}_module_qmd function could not be located"))
       next
     }
 
@@ -121,14 +121,14 @@ metadata <- function(folder_path, module = NULL){
       next
     }
 
-    if ((nrow(objects) >= 1) && (length(meta_start == 1)) && (length(rmd_func_start == 1)) && (length(check_for_existing) == 0)){
+    if ((nrow(objects) >= 1) && (length(meta_start == 1)) && (length(qmd_func_start == 1)) && (length(check_for_existing) == 0)){
       to_server <- list()
-      to_rmd_func <- list()
-      to_rmd_file <- list()
+      to_qmd_func <- list()
+      to_qmd_file <- list()
 
       to_server <- append(to_server, glue::glue("      common$meta${module_name}$used <- TRUE"))
 
-      # loop through the objects and create lines in the module server, rmd function and rmd file for each
+      # loop through the objects and create lines in the module server, qmd function and qmd file for each
       for (row in 1:nrow(objects)){
         split_string <- strsplit(objects[row,1], objects[row,2])[[1]]
         input_id <- strsplit(split_string[2], "\"")[[1]][2]
@@ -150,34 +150,34 @@ metadata <- function(folder_path, module = NULL){
           server_line <- glue::glue("common$meta${module_name}${input_id} <- input${input_id}")
         }
 
-        rmd_func_line <- glue::glue("{module_name}_{input_id} = common$meta${module_name}${input_id}")
+        qmd_func_line <- glue::glue("{module_name}_{input_id} = common$meta${module_name}${input_id}")
 
-        rmd_file_line <- glue::glue("{{{{{module_name}_{input_id}}}}}")
+        qmd_file_line <- glue::glue("{{{{{module_name}_{input_id}}}}}")
 
         to_server <- append(to_server, server_line)
-        to_rmd_func <- append(to_rmd_func, rmd_func_line)
-        to_rmd_file <- append(to_rmd_file, rmd_file_line)
+        to_qmd_func <- append(to_qmd_func, qmd_func_line)
+        to_qmd_file <- append(to_qmd_file, qmd_file_line)
 
       }
     }
 
     server_lines <- paste(unique(to_server), collapse = " \n      ")
-    rmd_func_lines <- paste0("  ", paste(unique(to_rmd_func), collapse = ", \n  "))
-    rmd_func_lines  <- paste0(c(rmd_func_lines,")"), collapse = "")
-    rmd_file_lines <- paste(unique(to_rmd_file), collapse = "\n")
+    qmd_func_lines <- paste0("  ", paste(unique(to_qmd_func), collapse = ", \n  "))
+    qmd_func_lines  <- paste0(c(qmd_func_lines,")"), collapse = "")
+    qmd_file_lines <- paste(unique(to_qmd_file), collapse = "\n")
 
-    rmd_file <- sub("\\.R$", ".qmd", target)
-    rmd_lines <- readLines(file.path(module_path, rmd_file))
+    qmd_file <- sub("\\.R$", ".qmd", target)
+    qmd_lines <- readLines(file.path(module_path, qmd_file))
     # insert the variables at the start of the first R chunk
-    rmd_file_start <- grep("^```\\{r", rmd_lines)[1]
+    qmd_file_start <- grep("^```\\{r", qmd_lines)[1]
 
     lines <- append(lines, server_lines, meta_start)
-    rmd_func_start <- grep("*module_rmd <- function(common)*", lines) #update after insert
-    lines[rmd_func_start] <- glue::glue("{module_name}_module_rmd <- function(common){{ list(")
-    lines <- append(lines, rmd_func_lines, rmd_func_start)
-    rmd_lines <- append(rmd_lines, rmd_file_lines, rmd_file_start)
+    qmd_func_start <- grep("*module_qmd <- function(common)*", lines) #update after insert
+    lines[qmd_func_start] <- glue::glue("{module_name}_module_qmd <- function(common){{ list(")
+    lines <- append(lines, qmd_func_lines, qmd_func_start)
+    qmd_lines <- append(qmd_lines, qmd_file_lines, qmd_file_start)
 
     writeLines(lines, file.path(module_path, target))
-    writeLines(rmd_lines, file.path(module_path, rmd_file))
+    writeLines(qmd_lines, file.path(module_path, qmd_file))
   }
 }

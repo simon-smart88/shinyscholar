@@ -82,7 +82,7 @@ plot_auto_module_result <- function(id) {
   plotOutput(ns("hist"))
 }
 
-plot_auto_module_rmd <- function(common) {
+plot_auto_module_qmd <- function(common) {
   # Variables used in the module's qmd code
   list(
     plot_auto_bins = common$meta$plot_auto$bins,

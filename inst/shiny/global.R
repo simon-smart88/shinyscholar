@@ -120,9 +120,9 @@ for (module_config_file in all_module_configs) {
   if (exists(map_function, envir = temp_env) && is.function(get(map_function, envir = temp_env))) {
     module_config$map_function <- map_function
   }
-  rmd_function <- glue("{id}_module_rmd")
-  if (exists(rmd_function, envir = temp_env) && is.function(get(rmd_function, envir = temp_env))) {
-    module_config$rmd_function <- rmd_function
+  qmd_function <- glue("{id}_module_qmd")
+  if (exists(qmd_function, envir = temp_env) && is.function(get(qmd_function, envir = temp_env))) {
+    module_config$qmd_function <- qmd_function
   }
 
   # Save the module information

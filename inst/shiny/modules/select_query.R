@@ -107,7 +107,7 @@ select_query_module_map <- function(map, common) {
     addLayersControl(overlayGroups = name, options = layersControlOptions(collapsed = FALSE))
 }
 
-select_query_module_rmd <- function(common) {
+select_query_module_qmd <- function(common) {
   # Variables used in the module's qmd code
   list(
     select_query_date = common$meta$select_query$date,

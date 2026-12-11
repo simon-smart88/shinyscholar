@@ -27,11 +27,11 @@ rep_markdown_module_server <- function(id, common, parent_session, map, COMPONEN
         }, modules)
 
         module_qmds <- lapply(used, function(module) {
-          rmd_vars <- list()
-          if (!is.null(module$rmd_function)) {
-            rmd_vars <- do.call(module$rmd_function, list(common))
+          qmd_vars <- list()
+          if (!is.null(module$qmd_function)) {
+            qmd_vars <- do.call(module$qmd_function, list(common))
           }
-          knit_params <- c(file = module$qmd_file, lapply(rmd_vars, printVecAsis))
+          knit_params <- c(file = module$qmd_file, lapply(qmd_vars, printVecAsis))
           c(do.call(knitr::knit_expand, knit_params), "")
         })
 

@@ -14,10 +14,10 @@ test_that("Check metadata function returns errors as expected", {
   expect_error(metadata(td, "not_there"), "The specified module does not exist")
 
   original <- readLines(file.path(module_path, "test_test.R"))
-  rmd_func_line <- grep("*module_rmd <- function(common)*", original)
-  lines <- original[-rmd_func_line]
+  qmd_func_line <- grep("*module_qmd <- function(common)*", original)
+  lines <- original[-qmd_func_line]
   writeLines(lines, file.path(module_path, "test_test.R"))
-  expect_warning(metadata(td), "The test_test_module_rmd function could not be located")
+  expect_warning(metadata(td), "The test_test_module_qmd function could not be located")
 
   metadata_line <- grep("*# METADATA ####*", original)
   lines <- original[-metadata_line]
