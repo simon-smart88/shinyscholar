@@ -98,7 +98,7 @@ modules <- data.frame(
 "long_module" = c("Upload your own data", "Query a database to obtain data", "Plot the data as a histogram", "Plot the data as a scatterplot"),
 "map" = c(TRUE, TRUE, FALSE, FALSE),
 "result" = c(FALSE, FALSE, TRUE, TRUE),
-"rmd" = c(TRUE, TRUE, TRUE, TRUE),
+"qmd" = c(TRUE, TRUE, TRUE, TRUE),
 "save" = c(TRUE, TRUE, TRUE, TRUE),
 "download" = c(FALSE, FALSE, TRUE, TRUE),
 "async" = c(FALSE, TRUE, FALSE, FALSE))
@@ -215,7 +215,7 @@ As in the `<identifier>_module_ui` function, the object ids need wrapping inside
 If `include_map` is `TRUE` and `modules$map` is `TRUE`, the module contains a `<identifier>_module_map` function. `map` is a `leafletProxy()` object created in the main server function so leaflet
 functions can be piped to it e.g. `map |> addRasterImage()` 
 
-If `modules$rmd` is `TRUE`, the module contains a `<identifier>_module_qmd` function, which creates a list of objects which are passed to the module's .qmd file to reproduce the step in the
+If `modules$qmd` is `TRUE`, the module contains a `<identifier>_module_qmd` function, which creates a list of objects which are passed to the module's .qmd file to reproduce the step in the
 analysis. The module's markdown is only included in the user's markdown if the module has been used, which is determined by whether the module has stored any
 metadata in `common$meta$<identifier>`.
 Writing this code can be semi-automated using the `metadata()` function once you have finished developing the module.

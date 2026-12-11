@@ -6,7 +6,7 @@ modules <- data.frame(
                     "Plot the data as a histogram", "Plot the data as a scatterplot"),
   "map" = c(TRUE, FALSE, FALSE, FALSE),
   "result" = c(TRUE, FALSE, FALSE, FALSE),
-  "rmd" = c(TRUE, TRUE, TRUE, TRUE),
+  "qmd" = c(TRUE, TRUE, TRUE, TRUE),
   "save" = c(TRUE, TRUE, TRUE, TRUE),
   "download" = c(FALSE, FALSE, TRUE, TRUE),
   "async" = c(TRUE, FALSE, FALSE, FALSE))
@@ -63,6 +63,22 @@ test_that("Check create template returns expected errors", {
                common_objects = common_objects, modules = within(modules, rm("async")),
                author = "Simon E. H. Smart", install = FALSE, logger = NULL),
                "As of v0.2.0 the modules dataframe should also contain an async column")
+
+  rmd_directory <- tempfile()
+  dir.create(rmd_directory)
+  rmd_modules <- modules
+  colnames(rmd_modules)[colnames(rmd_modules) == "qmd"] <- "rmd"
+  expect_warning(create_template(path = rmd_directory, name = "shinydemo",
+               common_objects = common_objects, modules = rmd_modules,
+               author = "Simon E. H. Smart", install = FALSE, logger = NULL),
+               "As of v0.5.0 the rmd column of the modules dataframe has been renamed to qmd")
+  module_dir <- file.path(rmd_directory, "shinydemo", "inst", "shiny", "modules")
+  expect_true(file.exists(file.path(module_dir, "plot_hist.qmd")))
+
+  expect_warning(create_module("plot_extra", file.path(rmd_directory, "shinydemo"), rmd = TRUE),
+                 "As of v0.5.0 the rmd argument has been renamed to qmd")
+  expect_true(file.exists(file.path(module_dir, "plot_extra.qmd")))
+  expect_true(any(grepl("plot_extra_module_qmd", readLines(file.path(module_dir, "plot_extra.R")))))
 
   expect_error(create_template(path = "~", name = "shinydemo",
                common_objects = common_objects, modules = within(modules, rm("long_module")),
@@ -179,7 +195,7 @@ test_that("Check create template function works with false settings", {
   withr::with_temp_libpaths({
     modules$map <- c(FALSE, FALSE, FALSE, FALSE)
     modules$result <- c(TRUE, FALSE, FALSE, FALSE)
-    modules$rmd = c(FALSE, FALSE, FALSE, FALSE)
+    modules$qmd = c(FALSE, FALSE, FALSE, FALSE)
     modules$save = c(FALSE, FALSE, FALSE, FALSE)
     modules$download = c(FALSE, FALSE, FALSE, FALSE)
     modules$async = c(FALSE, FALSE, FALSE, FALSE)
@@ -227,7 +243,7 @@ test_that("Check async, no map runs correctly", {
     withr::with_temp_libpaths({
       modules$map <- c(FALSE, FALSE, FALSE, FALSE)
       modules$result <- c(TRUE, FALSE, FALSE, FALSE)
-      modules$rmd = c(FALSE, FALSE, FALSE, FALSE)
+      modules$qmd = c(FALSE, FALSE, FALSE, FALSE)
       modules$save = c(FALSE, FALSE, FALSE, FALSE)
       modules$download = c(FALSE, FALSE, TRUE, TRUE)
       modules$async = c(TRUE, FALSE, FALSE, FALSE)
@@ -262,7 +278,7 @@ test_that("Check async, with map runs correctly", {
     withr::with_temp_libpaths({
       modules$map <- c(TRUE, FALSE, FALSE, FALSE)
       modules$result <- c(TRUE, FALSE, FALSE, FALSE)
-      modules$rmd = c(FALSE, FALSE, FALSE, FALSE)
+      modules$qmd = c(FALSE, FALSE, FALSE, FALSE)
       modules$save = c(FALSE, FALSE, FALSE, FALSE)
       modules$download = c(FALSE, FALSE, TRUE, TRUE)
       modules$async = c(TRUE, FALSE, FALSE, FALSE)

@@ -35,18 +35,24 @@ register_module <- function(config_file) {
 #' @param map logical. Whether or not the module should support modifying the map.
 #' @param result logical. Whether or not the module should support showing information in
 #' the Result tab.
-#' @param rmd logical. Whether or not the module should add Rmd code to the Session Code
-#' download.
+#' @param qmd logical. Whether or not the module should add Quarto code to the
+#' reproducible report.
 #' @param save logical. Whether or not the module has some custom data to save when the
 #' user saves the current session.
 #' @param download logical. Whether or not the module should add code to handle downloading
 #' a file.
 #' @param async logical. Whether or not the module will operate asynchronously.
 #' @param init logical. Whether or not the function is being used inside of the init function
+#' @param rmd Deprecated. Use `qmd` instead.
 #' @returns No return value, called for side effects
 #' @seealso \code{\link[shinyscholar]{register_module}}
 #' @export
-create_module <- function(id, dir, map = FALSE, result = FALSE, rmd = FALSE, save = FALSE, download = FALSE, async = FALSE, init = FALSE) {
+create_module <- function(id, dir, map = FALSE, result = FALSE, qmd = FALSE, save = FALSE, download = FALSE, async = FALSE, init = FALSE, rmd = NULL) {
+  if (!is.null(rmd)){
+    warning("As of v0.5.0 the rmd argument has been renamed to qmd", call. = FALSE)
+    qmd <- rmd
+  }
+
   if (!grepl("^[A-Za-z0-9_]+$", id)) {
     stop("The id can only contain English characters, digits, and underscores",
          call. = FALSE)
@@ -93,7 +99,7 @@ create_module <- function(id, dir, map = FALSE, result = FALSE, rmd = FALSE, sav
   file.copy(system.file("module_skeleton", "skeleton.md", package = "shinyscholar"),
             file.path(module_dir, glue::glue("{id}.md")), overwrite = TRUE)
 
-  if (rmd) {
+  if (qmd) {
     file.copy(system.file("module_skeleton", "skeleton.qmd", package = "shinyscholar"),
               file.path(module_dir, glue::glue("{id}.qmd")), overwrite = TRUE)
   }
@@ -109,7 +115,7 @@ create_module <- function(id, dir, map = FALSE, result = FALSE, rmd = FALSE, sav
                      list(id = id,
                           map = map,
                           result = result,
-                          rmd = rmd,
+                          qmd = qmd,
                           save = save,
                           download = download))
   module_lines <- tidy_purl(module_params)

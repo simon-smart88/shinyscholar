@@ -7,9 +7,9 @@
 #' @keywords internal
 
 tidy_purl <- function(params){
-  rmd <- do.call(knitr::knit_expand, params)
+  expanded <- do.call(knitr::knit_expand, params)
   temp <- tempfile()
-  writeLines(rmd, glue::glue("{temp}.Rmd"))
+  writeLines(expanded, glue::glue("{temp}.Rmd"))
   knitr::purl(glue::glue("{temp}.Rmd"), glue::glue("{temp}.R"), quiet = TRUE)
   lines <- readLines(glue::glue("{temp}.R"))
   lines <- lines[!grepl("^## ----*", lines)]
@@ -35,7 +35,8 @@ tidy_purl <- function(params){
 #'  \item `long_module` character. Full module name displayed to the user, formatted appropriately
 #'  \item `map` logical. Whether or not the module interacts with the map
 #'  \item `result` logical. Whether or not the module produces results
-#'  \item `rmd` logical. Whether or not the module is included in the markdown
+#'  \item `qmd` logical. Whether or not the module is included in the reproducible
+#'  report. Previously called `rmd`, which is still accepted with a warning
 #'  \item `save` logical. Whether or not the input values of the module should be saved
 #'  \item `download` logical. Whether or not the module should include a downloadHandler
 #'  \item `async` logical. Whether or not the module will run asynchronously
@@ -63,7 +64,7 @@ tidy_purl <- function(params){
 #' "Plot the data as a histogram", "Plot the data as a scatterplot"),
 #' "map" = c(TRUE, TRUE, FALSE, FALSE),
 #' "result" = c(FALSE, FALSE, TRUE, TRUE),
-#' "rmd" = c(TRUE, TRUE, TRUE, TRUE),
+#' "qmd" = c(TRUE, TRUE, TRUE, TRUE),
 #' "save" = c(TRUE, TRUE, TRUE, TRUE),
 #' "download" = c(FALSE, FALSE, TRUE, TRUE),
 #' "async" = c(TRUE, FALSE, FALSE, FALSE))
@@ -144,7 +145,12 @@ create_template <- function(path, name, common_objects, modules, author,
     return()
   }
 
-  module_columns <- c("component", "long_component", "module", "long_module", "map", "result", "rmd", "save", "download", "async")
+  if ("rmd" %in% colnames(modules) && !("qmd" %in% colnames(modules))){
+    logger |> writeLog(type = "warning", "As of v0.5.0 the rmd column of the modules dataframe has been renamed to qmd")
+    colnames(modules)[colnames(modules) == "rmd"] <- "qmd"
+  }
+
+  module_columns <- c("component", "long_component", "module", "long_module", "map", "result", "qmd", "save", "download", "async")
 
   if (!all(module_columns %in% colnames(modules))){
     missing_column <- module_columns[!(module_columns %in% colnames(modules))]
@@ -390,7 +396,7 @@ create_template <- function(path, name, common_objects, modules, author,
                         dir = path,
                         map = modules$map[m],
                         result = modules$result[m],
-                        rmd = modules$rmd[m],
+                        qmd = modules$qmd[m],
                         save = modules$save[m],
                         download = modules$download[m],
                         async = modules$async[m],
@@ -451,18 +457,18 @@ create_template <- function(path, name, common_objects, modules, author,
   lapply(rmd_files, file.copy, file.path(path, "inst", "shiny", "Rmd"))
 
   # fix library calls in intro
-  rmd_intro_lines <- readLines(file.path(path, "inst", "shiny", "Rmd", "userReport_intro.qmd"))
-  terra_line <- grep("*library\\(terra)*", rmd_intro_lines)
-  rmd_intro_lines <- rmd_intro_lines[-terra_line]
+  intro_lines <- readLines(file.path(path, "inst", "shiny", "Rmd", "userReport_intro.qmd"))
+  terra_line <- grep("*library\\(terra)*", intro_lines)
+  intro_lines <- intro_lines[-terra_line]
 
-  rmd_intro_lines <- gsub("shinyscholar", name, rmd_intro_lines)
-  rmd_intro_lines <- gsub("v\\d+\\.\\d+\\.\\d+", "v0.0.1", rmd_intro_lines)
+  intro_lines <- gsub("shinyscholar", name, intro_lines)
+  intro_lines <- gsub("v\\d+\\.\\d+\\.\\d+", "v0.0.1", intro_lines)
 
   if (!include_map){
-    leaflet_line <- grep("*library\\(leaflet)*", rmd_intro_lines)
-    rmd_intro_lines <- rmd_intro_lines[-leaflet_line]
+    leaflet_line <- grep("*library\\(leaflet)*", intro_lines)
+    intro_lines <- intro_lines[-leaflet_line]
   }
-  writeLines(rmd_intro_lines, file.path(path, "inst", "shiny", "Rmd", "userReport_intro.qmd"))
+  writeLines(intro_lines, file.path(path, "inst", "shiny", "Rmd", "userReport_intro.qmd"))
 
   # Intro tab====
   number_word <- c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
