@@ -33,8 +33,8 @@ core_code_module_server <- function(id, common, module) {
 
       }
       if (input$code_choice == "Markdown"){
-        if (file.exists(system.file(glue::glue("shiny/modules/{module}.Rmd"), package = "shinyscholar"))){
-          code <- readLines(system.file(glue::glue("shiny/modules/{module}.Rmd"), package = "shinyscholar"))
+        if (file.exists(system.file(glue::glue("shiny/modules/{module}.qmd"), package = "shinyscholar"))){
+          code <- readLines(system.file(glue::glue("shiny/modules/{module}.qmd"), package = "shinyscholar"))
         } else {
           code <- "There is no markdown file for this module"
         }

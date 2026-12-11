@@ -10,7 +10,7 @@ if (suggests){
         sys.source(file.path(app_dir, "modules", paste0(id, ".R")), envir = env)
         rmd_function <- paste0(id, "_module_rmd")
         list(id = id,
-             rmd_file = file.path(app_dir, "modules", paste0(id, ".Rmd")),
+             qmd_file = file.path(app_dir, "modules", paste0(id, ".qmd")),
              rmd_function = if (exists(rmd_function, envir = env)) get(rmd_function, envir = env))
       }), component_ids)
     })
@@ -36,9 +36,9 @@ if (suggests){
     common <- used_common()
     shiny::testServer(module_server("rep_markdown"),
                       args = list(common = common, COMPONENT_MODULES = component_modules), {
-      session$setInputs(rmdFileType = ".Rmd")
+      session$setInputs(file_type = ".qmd")
       lines <- readLines(output$download)
-      expect_equal(lines[2], paste0("title: shinyscholar session ", Sys.Date()))
+      expect_equal(lines[2], paste0('title: "shinyscholar session ', Sys.Date(), '"'))
       # library chunk, select_user and plot_scatter
       expect_equal(sum(grepl("^```\\{r", lines)), 3)
       expect_true(any(grepl('select_user(file.path(raster_directory, "bio05.tif"))', lines, fixed = TRUE)))
@@ -56,7 +56,7 @@ if (suggests){
     common$meta$rep_renv$used <- TRUE
     shiny::testServer(module_server("rep_markdown"),
                       args = list(common = common, COMPONENT_MODULES = component_modules), {
-      session$setInputs(rmdFileType = ".Rmd")
+      session$setInputs(file_type = ".qmd")
       lines <- readLines(output$download)
       expect_equal(sum(grepl("^```\\{r", lines)), 4)
       expect_lt(grep("renv::restore", lines), grep("select_user\\(", lines))
@@ -64,19 +64,19 @@ if (suggests){
   })
 
   test_that("{testServer}: rep_markdown renders other formats without running the code", {
-    skip_if(Sys.which("pandoc") == "")
+    skip_if_not(quarto::quarto_available())
     skip_on_cran()
     withr::local_dir(app_dir)
     common <- used_common()
     shiny::testServer(module_server("rep_markdown"),
                       args = list(common = common, COMPONENT_MODULES = component_modules), {
-      session$setInputs(rmdFileType = ".html")
-      html <- paste(readLines(output$download), collapse = "\n")
+      session$setInputs(file_type = ".html")
+      html <- paste(readLines(output$download, warn = FALSE), collapse = "\n")
       expect_match(html, "plot_scatter")
       expect_match(html, "Plots the data on a scatter plot")
-      # the code is not run, otherwise this would be an error as the raster
-      # is not available
-      expect_no_match(html, "## Error")
+      # the code is not run (it would fail as the raster file is not
+      # available) so there are no outputs
+      expect_no_match(html, "cell-output")
     })
   })
 }

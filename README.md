@@ -19,7 +19,7 @@ added in *shinyscholar* are described in `NEWS`.
 `select_async`, `select_user`, `plot_hist`, `plot_scatter`, `plot_auto`, `rep_markdown`, `rep_renv`, `rep_refPackages` and `template_create`) and their code is found in the 
 `inst/shiny/modules` directory. Each of the modules in the Select and Plot components calls a function with the same name that is found in the `R` directory. The `select_query`
 module and underlying function is the most complex, containing various components for handling errors, both in the module and in the function. The other modules are very simple 
-but included to demonstrate how multiple components and modules can be used. The Reproduce component is used to generate an rmarkdown document that reproduces the analysis 
+but included to demonstrate how multiple components and modules can be used. The Reproduce component is used to generate a Quarto document that reproduces the analysis 
 conducted in the application. The Template component can be used to produce and download a template version of an app with the same features.
 
 To use *shinyscholar* to create new applications you can install with the following R code:
@@ -59,7 +59,7 @@ templates of shiny apps, e.g. `{golem}` and `{rhino}` but these are more generic
 * **flexible**: options for user uploads and downloads of results
 * **interactive**: includes an embedded zoomable `{leaflet}` map, sortable `{DF}` data tables, and visualizations of results
 * **instructive**: features guidance text that educates users about theoretical and analytical aspects of each step in the workflow
-* **reproducible**: users can download an `{rmarkdown}` .Rmd file that when run reproduces the analysis, and also save sessions and load them later
+* **reproducible**: users can download a Quarto .qmd file that when run reproduces the analysis, or an HTML report, and also save sessions and load them later
 * **reliable**: modules and their underlying functions are tested using `{testthat}`, `shiny::testServer()` and `{shinytest2}`
 
 ## Use cases
@@ -135,7 +135,7 @@ This creates a directory with the following structure:
 │       │   ├── core_save.R                                     Saves app
 │       │   ├── load_database.md                                Module guidance 
 │       │   ├── load_database.R                                 Module UI and server
-│       │   ├── load_database.Rmd                               Reproduces the module
+│       │   ├── load_database.qmd                               Reproduces the module
 │       │   ├── load_database.yml                               Module configuration
 │       │   ├── ... (repeated for other modules)
 │       ├── Rmd
@@ -148,7 +148,7 @@ This creates a directory with the following structure:
 │       │   ├── text_intro_tab.Rmd                              Sidebar on intro tab
 │       │   ├── text_loadsesh.Rmd                               Guidance for loading
 │       │   ├── text_team.Rmd                                   Lists developers
-│       │   └── userReport_intro.Rmd                            Introduction to markdown
+│       │   └── userReport_intro.qmd                            Introduction to markdown
 │       └── www
 │           ├── css
 │           │   └── styles.css
@@ -182,7 +182,7 @@ changes to the app, or if using Rstudio, use Ctrl+Shift+B or Command+Shift+B. No
 #### Modules
 The `component` and `module` columns in the `modules` dataframe are combined to create an identifier for each module, e.g.` load_user` which is used to name the module files and functions within 
 them. In the following text `<identifier>` is used as a placeholder for the identifier of the module. After installing the initial version, the modules only contain skeleton code. Four files for 
-each module are created in `/inst/shiny/modules`; `<identifier>.R` contains the shiny code; `<identifier>.Rmd` reproduces the module; `<identifier>.md` contains guidance on how to use the module; 
+each module are created in `/inst/shiny/modules`; `<identifier>.R` contains the shiny code; `<identifier>.qmd` reproduces the module; `<identifier>.md` contains guidance on how to use the module; 
 `<identifier>.yml` is a configuration file. Each module calls a function named `<identifier>` which is found in `/R` in a file named `<identifier>_f.R`. It may be helpful to familiarise yourself 
 with the code for the existing application either by viewing the files in `/inst/shiny/modules` or by using the Code tab in the example app.
 
@@ -215,15 +215,15 @@ As in the `<identifier>_module_ui` function, the object ids need wrapping inside
 If `include_map` is `TRUE` and `modules$map` is `TRUE`, the module contains a `<identifier>_module_map` function. `map` is a `leafletProxy()` object created in the main server function so leaflet
 functions can be piped to it e.g. `map |> addRasterImage()` 
 
-If `modules$rmd` is `TRUE`, the module contains a `<identifier>_module_rmd` function, which creates a list of objects which are passed to the module's .Rmd file to reproduce the step in the
+If `modules$rmd` is `TRUE`, the module contains a `<identifier>_module_rmd` function, which creates a list of objects which are passed to the module's .qmd file to reproduce the step in the
 analysis. The module's markdown is only included in the user's markdown if the module has been used, which is determined by whether the module has stored any
 metadata in `common$meta$<identifier>`.
 Writing this code can be semi-automated using the `metadata()` function once you have finished developing the module.
 
-##### .Rmd
-This is a template for the rmarkdown that can be used to reproduce the module. Objects from `*_module_rmd` are passed into this template when the user downloads the rmarkdown. Objects from the 
-`*_module_rmd` function are passed into the template when the document is knitted. If `module_setting` is added to the list in `*_module_rmd` then the value will be substituted for 
-`{{module_setting}}` inside the .Rmd. If `module_setting` is a character string, then you need to use `"{{module_setting}}"` inside the .Rmd.
+##### .qmd
+This is a template for the Quarto document that can be used to reproduce the module. Objects from the `*_module_rmd` function are passed into this template when the user downloads the 
+report. If `module_setting` is added to the list in `*_module_rmd` then the value will be substituted for `{{module_setting}}` inside the .qmd. Values are inserted using `dput()` so character 
+strings are quoted automatically.
 
 ##### .md
 This is a guidance document to explain the theoretical background behind the module and how it has been implemented. It should contain instructions on how to use the module, which functions the 
@@ -355,7 +355,7 @@ stored at this point when the function is called.
 ##### Logging
 Because the asynchronous tasks are run in a different R session, `common$logger` is no longer accessible from inside the module's function and therefore cannot be used to send messages to the 
 logger directly. Instead, an `async` parameter needs to be added to the function and error messages can be passed to `return(async |> asyncLog("message", type = "error"))` which returns the 
-error when used asynchronously or passes the message to `stop()` when not used asynchronously, for example in the .Rmd.
+error when used asynchronously or passes the message to `stop()` when not used asynchronously, for example in the .qmd.
 
 ##### Receiving results
 A separate `observe()` named `results` is required to listen for the result of the task available at `common$tasks$<identifier>$result()` but to prevent endless loops, we must stop the observer 

@@ -121,7 +121,7 @@
 ```
 ```{r renv.ignore = TRUE, purl = {{rmd}} }
 {{id}}_module_rmd <- function(common) {
-  # Variables used in the module's Rmd code
+  # Variables used in the module's qmd code
   # Populate using metadata()
 }
 ```

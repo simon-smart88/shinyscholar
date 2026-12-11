@@ -80,11 +80,11 @@ for (module_config_file in all_module_configs) {
     stop(glue("Module {id}: Instructions file `{module_config$instructions}` was expected but not found"), call. = FALSE)
   }
 
-  rmd_file <- suppressWarnings(
-    normalizePath(file.path(config_dir, glue("{id}.Rmd")))
+  qmd_file <- suppressWarnings(
+    normalizePath(file.path(config_dir, glue("{id}.qmd")))
   )
-  if (file.exists(rmd_file)) {
-    module_config$rmd_file <- rmd_file
+  if (file.exists(qmd_file)) {
+    module_config$qmd_file <- qmd_file
   }
 
   module_config$file <- suppressWarnings(

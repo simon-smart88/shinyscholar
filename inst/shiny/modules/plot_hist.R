@@ -84,7 +84,7 @@ plot_hist_module_result <- function(id) {
 
 
 plot_hist_module_rmd <- function(common) {
-  # Variables used in the module's Rmd code
+  # Variables used in the module's qmd code
   list(
     plot_hist_bins = common$meta$plot_hist$bins,
     plot_hist_pal = common$meta$plot_hist$pal,

@@ -152,7 +152,7 @@ test_that("Check create template function works as expected", {
     expect_true(file.exists(file.path(directory, name, "R", "select_user_f.R")))
     expect_true(file.exists(file.path(directory, name, "R", paste0("run_", name, ".R"))))
     expect_true(file.exists(file.path(directory, name, "inst", "shiny", "modules", "select_user.R")))
-    expect_true(file.exists(file.path(directory, name, "inst", "shiny", "modules", "select_user.Rmd")))
+    expect_true(file.exists(file.path(directory, name, "inst", "shiny", "modules", "select_user.qmd")))
     expect_true(file.exists(file.path(directory, name, "inst", "shiny", "modules", "select_user.yml")))
     expect_true(file.exists(file.path(directory, name, "inst", "shiny", "modules", "select_user.md")))
     expect_true(file.exists(file.path(directory, name, "tests", "testthat", "helper_module_server.R")))
@@ -201,7 +201,7 @@ test_that("Check create template function works with false settings", {
     expect_true(file.exists(file.path(directory, name, "inst", "shiny", "modules", "select_user.R")))
     expect_true(file.exists(file.path(directory, name, "inst", "shiny", "modules", "select_user.yml")))
     expect_true(file.exists(file.path(directory, name, "inst", "shiny", "modules", "select_user.md")))
-    expect_false(file.exists(file.path(directory, name, "inst", "shiny", "modules", "select_user.Rmd")))
+    expect_false(file.exists(file.path(directory, name, "inst", "shiny", "modules", "select_user.qmd")))
     expect_false(file.exists(file.path(directory, name, "inst", "shiny", "modules", "core_mapping.R")))
     expect_false(file.exists(file.path(directory, name, "inst", "shiny", "modules", "core_code.R")))
 

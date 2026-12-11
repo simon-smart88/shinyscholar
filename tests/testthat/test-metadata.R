@@ -46,7 +46,7 @@ test_that("Check metadata function adds lines as expected", {
   shinyscholar::metadata(td)
 
   r_out <- readLines(file.path(module_path, "test_test.R"))
-  rmd_out <- readLines(file.path(module_path, "test_test.Rmd"))
+  rmd_out <- readLines(file.path(module_path, "test_test.qmd"))
 
   expect_true(any(grepl("*common\\$meta\\$test_test\\$used <- TRUE*", r_out)))
   expect_true(any(grepl("*common\\$meta\\$test_test\\$checkbox <- input\\$checkbox*", r_out)))

@@ -108,7 +108,7 @@ select_query_module_map <- function(map, common) {
 }
 
 select_query_module_rmd <- function(common) {
-  # Variables used in the module's Rmd code
+  # Variables used in the module's qmd code
   list(
     select_query_date = common$meta$select_query$date,
     select_query_poly = common$meta$select_query$poly,

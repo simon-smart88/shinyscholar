@@ -74,7 +74,7 @@ plot_scatter_module_result <- function(id) {
 }
 
 plot_scatter_module_rmd <- function(common) {
-  # Variables used in the module's Rmd code
+  # Variables used in the module's qmd code
   list(
       plot_scatter_axis = common$meta$plot_scatter$axis,
       plot_scatter_sample = common$meta$plot_scatter$sample,

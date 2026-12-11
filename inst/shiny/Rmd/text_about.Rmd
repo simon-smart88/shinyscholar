@@ -21,7 +21,7 @@ Many of these attributes derive from `{wallace}`, but others are new to *shinysc
 * **flexible**: options for user uploads and downloads of results
 * **interactive**: includes an embedded zoomable `{leaflet}` map, sortable `{DF}` data tables, and visualizations of results
 * **instructive**: features guidance text that educates users about theoretical and analytical aspects of each step in the workflow
-* **reproducible**: users can download an `{rmarkdown}` .Rmd file that when run reproduces the analysis, and also save sessions and load them later
+* **reproducible**: users can download a Quarto .qmd file that when run reproduces the analysis, or an HTML report, and also save sessions and load them later
 * **reliable**: modules and their underlying functions are tested using `{testthat}` and `{shinytest2}`
 
 ### **Contact us**

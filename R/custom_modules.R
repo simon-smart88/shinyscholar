@@ -94,8 +94,8 @@ create_module <- function(id, dir, map = FALSE, result = FALSE, rmd = FALSE, sav
             file.path(module_dir, glue::glue("{id}.md")), overwrite = TRUE)
 
   if (rmd) {
-    file.copy(system.file("module_skeleton", "skeleton.Rmd", package = "shinyscholar"),
-              file.path(module_dir, glue::glue("{id}.Rmd")), overwrite = TRUE)
+    file.copy(system.file("module_skeleton", "skeleton.qmd", package = "shinyscholar"),
+              file.path(module_dir, glue::glue("{id}.qmd")), overwrite = TRUE)
   }
 
   # create the main module file with the custom options

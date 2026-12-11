@@ -146,7 +146,7 @@ select_async_module_map <- function(map, common) {
 }
 
 select_async_module_rmd <- function(common) {
-  # Variables used in the module's Rmd code
+  # Variables used in the module's qmd code
   list(
     select_async_date = common$meta$select_async$date,
     select_async_poly = common$meta$select_async$poly,

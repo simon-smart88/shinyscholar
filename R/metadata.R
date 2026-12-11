@@ -10,7 +10,7 @@
 #'  \item Add any inputs created dynamically i.e. those without an explicit
 #'  line of code to generate them, for example those created inside a loop in a
 #'  `renderUI` or from a 'leaflet' or 'DT' object.
-#'  \item Use the objects in each `.Rmd` file to call the module's function.
+#'  \item Use the objects in each `.qmd` file to call the module's function.
 #'  }
 #' @param folder_path character. Path to the parent directory containing the application
 #' @param module character. (optional) Name of a single module to edit
@@ -166,7 +166,7 @@ metadata <- function(folder_path, module = NULL){
     rmd_func_lines  <- paste0(c(rmd_func_lines,")"), collapse = "")
     rmd_file_lines <- paste(unique(to_rmd_file), collapse = "\n")
 
-    rmd_file <- paste0(target, "md")
+    rmd_file <- sub("\\.R$", ".qmd", target)
     rmd_lines <- readLines(file.path(module_path, rmd_file))
     # insert the variables at the start of the first R chunk
     rmd_file_start <- grep("^```\\{r", rmd_lines)[1]

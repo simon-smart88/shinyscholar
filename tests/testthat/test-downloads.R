@@ -1,7 +1,7 @@
 if (suggests){
   test_that("{shinytest2} recording: e2e_markdown", {
 
-    skip_if(Sys.which("pandoc") == "")
+    skip_if_not(quarto::quarto_available())
     skip_if(is_fedora())
     skip_on_cran()
 
@@ -24,8 +24,8 @@ if (suggests){
     target_line <- grep("raster_directory <- ", lines)
     lines[target_line] <- paste0('raster_directory <- "',gsub("bio05.tif","",raster_path),'"')
     writeLines(lines,sess_file)
-    rmarkdown::render(sess_file)
-    html_file <- gsub("Rmd", "html", sess_file)
+    quarto::quarto_render(sess_file, quiet = TRUE)
+    html_file <- sub("\\.qmd$", ".html", sess_file)
     expect_gt(file.info(html_file)$size, 100000)
     app$stop()
     })

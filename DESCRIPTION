@@ -56,6 +56,7 @@ Suggests:
     leaflet.extras (>= 1.0.0),
     markdown,
     mirai,
+    quarto,
     R6,
     RColorBrewer,
     renv,
@@ -72,7 +73,7 @@ Suggests:
     testthat,
     xml2,
     withr
-SystemRequirements: pandoc is required for generating reproducible reports
+SystemRequirements: pandoc and Quarto are required for generating reproducible reports
 License: GPL-3
 URL: https://simon-smart88.github.io/shinyscholar/
 BugReports: https://github.com/simon-smart88/shinyscholar/issues

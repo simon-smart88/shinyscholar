@@ -216,7 +216,7 @@ create_template <- function(path, name, common_objects, modules, author,
 
   if (async){
     markdown_line <- grep("* markdown*", description_lines)
-    description_lines <- append(description_lines, "    mirai,", markdown_line + 1)
+    description_lines <- append(description_lines, "    mirai,", markdown_line)
   }
 
   if (include_map){
@@ -442,16 +442,16 @@ create_template <- function(path, name, common_objects, modules, author,
   writeLines(renv_lines, renv_path)
 
   # Rmds ====
-  # copy existing rmds
+  # copy existing rmds and the report introduction
   rmd_files <- list.files(system.file("shiny", "Rmd", package = "shinyscholar"),
-                          pattern = ".Rmd", full.names = TRUE)
+                          pattern = "\\.(Rmd|qmd)$", full.names = TRUE)
 
   # exclude guidance for existing components and intro tab
   rmd_files <- rmd_files[!grepl("gtext_plot|gtext_select|text_intro_tab", rmd_files)]
   lapply(rmd_files, file.copy, file.path(path, "inst", "shiny", "Rmd"))
 
   # fix library calls in intro
-  rmd_intro_lines <- readLines(file.path(path, "inst", "shiny", "Rmd", "userReport_intro.Rmd"))
+  rmd_intro_lines <- readLines(file.path(path, "inst", "shiny", "Rmd", "userReport_intro.qmd"))
   terra_line <- grep("*library\\(terra)*", rmd_intro_lines)
   rmd_intro_lines <- rmd_intro_lines[-terra_line]
 
@@ -462,7 +462,7 @@ create_template <- function(path, name, common_objects, modules, author,
     leaflet_line <- grep("*library\\(leaflet)*", rmd_intro_lines)
     rmd_intro_lines <- rmd_intro_lines[-leaflet_line]
   }
-  writeLines(rmd_intro_lines, file.path(path, "inst", "shiny", "Rmd", "userReport_intro.Rmd"))
+  writeLines(rmd_intro_lines, file.path(path, "inst", "shiny", "Rmd", "userReport_intro.qmd"))
 
   # Intro tab====
   number_word <- c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")

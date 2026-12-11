@@ -91,7 +91,7 @@ plot_semi_module_result <- function(id) {
 }
 
 plot_semi_module_rmd <- function(common) {
-  # Variables used in the module's Rmd code
+  # Variables used in the module's qmd code
   list(
     plot_semi_bins = common$meta$plot_semi$bins,
     plot_semi_pal = common$meta$plot_semi$pal,
