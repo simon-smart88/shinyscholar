@@ -84,7 +84,7 @@ tagList(
         ),
         nav_panel(
           'Results',
-          lapply(COMPONENTS, function(component) {
+          lapply(names(COMPONENTS), function(component) {
             conditionalPanel(
               glue::glue("input.tabs == '{component}'"),
               insert_modules_results(component)

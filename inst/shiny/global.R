@@ -17,9 +17,10 @@ SAVE_SESSION_SIZE_MB_WARNING <- 100
 
 source("ui_helpers.R")
 
-# The components that have modules. These names must match the values of the
-# tabs of the components in the UI.
-COMPONENTS <- c("select", "plot", "rep", "template")
+# The components that have modules. The names must match the values of the
+# tabs of the components in the UI and the values are used as headings in the
+# reproducible report.
+COMPONENTS <- c(select = "Select data", plot = "Plot data", rep = "Reproduce", template = "Template")
 
 # Information about modules that various parts of the app need access to
 COMPONENT_MODULES <- list()
@@ -68,9 +69,9 @@ for (module_config_file in all_module_configs) {
          call. = FALSE)
   }
 
-  if (!module_config$component %in% COMPONENTS) {
+  if (!module_config$component %in% names(COMPONENTS)) {
     stop(glue("Module {id}: Invalid component `{module_config$component}` ",
-              "(options are: {paste(COMPONENTS, collapse = ", ")})"), call. = FALSE)
+              "(options are: {paste(names(COMPONENTS), collapse = ", ")})"), call. = FALSE)
   }
 
   module_config$instructions <- suppressWarnings(
@@ -124,6 +125,9 @@ for (module_config_file in all_module_configs) {
   if (exists(qmd_function, envir = temp_env) && is.function(get(qmd_function, envir = temp_env))) {
     module_config$qmd_function <- qmd_function
   }
+
+  # Save the component name used as a heading in the report
+  module_config$long_component <- COMPONENTS[[module_config$component]]
 
   # Save the module information
   COMPONENT_MODULES[[module_config$component]][[id]] <- module_config

@@ -330,7 +330,7 @@ the component's modules in `base_module_configs` in `global.R` and may need adju
 objects that the modules creates must be added to `common.R`. The intro tab also needs manually updating found in `inst/shiny/Rmd/text_intro_tab.Rmd`.
 
 #### Adding extra components
-To add a new component, several manual steps are required. Edit the `COMPONENTS` vector in `global.R` with the short name of the new component in the relevant position. In `ui.R`, search for
+To add a new component, several manual steps are required. Edit the `COMPONENTS` vector in `global.R` to add `<short name> = "<long name>"` for the new component in the relevant position. The long name is used as the heading for the component in the reproducible report. In `ui.R`, search for
 `window_title` and then insert `nav_panel("<long name>", value = "<short name>"),` in the relevant position of the other components. Then also in `ui.R` search for `insert_modules_ui` and 
 add `insert_modules_ui("<short name>", "<long name>"),` in the relevant position. Finally add modules as explained in the section above.
 

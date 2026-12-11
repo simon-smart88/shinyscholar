@@ -9,6 +9,10 @@ execute:
   message: false
 ---
 
+::: {.panel-tabset}
+
+## Introduction
+
 Please find below the R code history from your *shinyscholar* v0.5.0 session. 
 
 You can reproduce your session results by running this Quarto file in RStudio. 

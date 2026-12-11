@@ -333,7 +333,9 @@ create_template <- function(path, name, common_objects, modules, author,
 
   # Create global ====
 
-  full_component_list <- c(components$component, "rep")
+  full_component_list <- components$long_component
+  names(full_component_list) <- components$component
+  full_component_list <- c(full_component_list, rep = "Reproduce")
 
   global_params <- c(
     file = system.file("app_skeleton", "global.Rmd", package = "shinyscholar"),

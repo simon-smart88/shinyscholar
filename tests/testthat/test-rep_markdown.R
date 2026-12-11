@@ -10,6 +10,7 @@ if (suggests){
         sys.source(file.path(app_dir, "modules", paste0(id, ".R")), envir = env)
         qmd_function <- paste0(id, "_module_qmd")
         list(id = id,
+             long_component = paste(component, "component"),
              qmd_file = file.path(app_dir, "modules", paste0(id, ".qmd")),
              qmd_function = if (exists(qmd_function, envir = env)) get(qmd_function, envir = env))
       }), component_ids)
@@ -47,6 +48,23 @@ if (suggests){
       # select comes before plot
       expect_lt(grep("select_user\\(", lines), grep("plot_scatter\\(", lines))
       expect_false(any(grepl("\\{\\{|\\}\\}", lines)))
+    })
+  })
+
+  test_that("{testServer}: rep_markdown puts each component in a tab", {
+    withr::local_dir(app_dir)
+    common <- used_common()
+    shiny::testServer(module_server("rep_markdown"),
+                      args = list(common = common, COMPONENT_MODULES = component_modules), {
+      session$setInputs(file_type = ".qmd")
+      lines <- readLines(output$download)
+      expect_equal(sum(lines == "::: {.panel-tabset}"), 1)
+      expect_equal(tail(lines, 1), ":::")
+      # headings must follow a blank line to be rendered as tabs
+      expect_true(all(lines[grep("^##", lines) - 1] == ""))
+      # tabs for the introduction and the components that have been used
+      expect_equal(grep("^## ", lines, value = TRUE),
+                   c("## Introduction", "## select component", "## plot component"))
     })
   })
 

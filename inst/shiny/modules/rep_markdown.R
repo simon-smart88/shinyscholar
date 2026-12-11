@@ -15,28 +15,36 @@ rep_markdown_module_server <- function(id, common, parent_session, map, COMPONEN
         paste0("shinyscholar-session-", Sys.Date(), input$file_type)
       },
       content = function(file) {
-        # modules in the order they appear in the app, with rep first so that
-        # the environment is restored before running the analysis
+        # components in the order they appear in the app, with rep first so
+        # that the environment is restored before running the analysis
         components <- names(COMPONENT_MODULES)
         components <- c("rep", components[components != "rep"])
-        modules <- unlist(unname(COMPONENT_MODULES[components]), recursive = FALSE)
 
-        # only include modules that have been used and have a qmd
-        used <- Filter(function(module) {
-          module$id %in% names(common$meta) && !is.null(module$qmd_file)
-        }, modules)
-
-        module_qmds <- lapply(used, function(module) {
+        module_qmd <- function(module) {
           qmd_vars <- list()
           if (!is.null(module$qmd_function)) {
             qmd_vars <- do.call(module$qmd_function, list(common))
           }
           knit_params <- c(file = module$qmd_file, lapply(qmd_vars, printVecAsis))
           c(do.call(knitr::knit_expand, knit_params), "")
+        }
+
+        # each component is a tab containing the modules that have been used
+        # and have a qmd
+        component_qmds <- lapply(components, function(component) {
+          used <- Filter(function(module) {
+            module$id %in% names(common$meta) && !is.null(module$qmd_file)
+          }, COMPONENT_MODULES[[component]])
+          if (length(used) == 0) return(NULL)
+          c(paste("##", used[[1]]$long_component), "", unlist(lapply(used, module_qmd)))
         })
 
+        # the intro opens the tabset, which is closed at the end
         intro_qmd <- knitr::knit_expand("Rmd/userReport_intro.qmd", date = Sys.Date())
-        qmd <- unlist(strsplit(c(intro_qmd, "", unlist(module_qmds)), "\n"))
+        # collapse before splitting so that blank lines are kept, as headings
+        # must be preceded by a blank line
+        qmd <- c(intro_qmd, "", unlist(component_qmds), ":::")
+        qmd <- strsplit(paste(qmd, collapse = "\n"), "\n")[[1]]
 
         # split very long lines e.g. from large vectors as R can't run them
         long_lines <- which(nchar(qmd) > 4000)

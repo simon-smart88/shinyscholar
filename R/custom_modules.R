@@ -81,8 +81,8 @@ create_module <- function(id, dir, map = FALSE, result = FALSE, qmd = FALSE, sav
 
     global_lines <- readLines(file.path(dir, "inst", "shiny", "global.R"))
     component_line <- global_lines[grep("COMPONENTS <- *", global_lines)]
-    existing_components <- regmatches(component_line, gregexpr('"[^"]*"', component_line))[[1]]
-    existing_components <- gsub('"', '', existing_components)
+    # component names are the names of the COMPONENTS vector
+    existing_components <- regmatches(component_line, gregexpr("[A-Za-z0-9_]+(?=\\s*=)", component_line, perl = TRUE))[[1]]
 
     if (component %in% existing_components){
       last_module_line <- glue::glue("*modules/{component}*")
