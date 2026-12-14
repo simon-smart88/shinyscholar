@@ -51,7 +51,7 @@ tidy_purl <- function(params){
 #' being recreated by running the code that created them. Useful for data
 #' uploaded by the user or objects that are slow to create. Default `c()`.
 #' Objects can be added later by editing `cached_objects` in
-#' `inst/shiny/modules/rep_markdown.R`.
+#' `inst/shiny/modules/rep_quarto.R`.
 #' @param install logical. Whether to install the package. Default `FALSE`
 #' @param logger Stores all notification messages to be displayed in the Log
 #'   Window. Insert the logger reactive list here for running in
@@ -441,22 +441,22 @@ create_template <- function(path, name, common_objects, modules, author,
     writeLines(yml_lines,  file.path(path, "inst", "shiny", "modules", paste0(module_name, ".yml")))
   }
 
-  # copy reproduce modules, except for the rep_markdown server which is
+  # copy reproduce modules, except for the rep_quarto server which is
   # created from a template
   rep_files <- list.files(system.file("shiny", "modules", package = "shinyscholar"),
                           pattern = "rep_", full.names = TRUE)
-  rep_files <- rep_files[basename(rep_files) != "rep_markdown.R"]
+  rep_files <- rep_files[basename(rep_files) != "rep_quarto.R"]
   lapply(rep_files, file.copy, file.path(path, "inst", "shiny", "modules"))
 
-  markdown_params <- c(
-    file = system.file("app_skeleton", "markdown.Rmd", package = "shinyscholar"),
+  quarto_params <- c(
+    file = system.file("app_skeleton", "quarto.Rmd", package = "shinyscholar"),
     list(app_library = name,
          cached_objects = paste0("c(", paste(shQuote(cached_objects, type = "cmd"), collapse = ", "), ")"),
          map_arg = ifelse(async && include_map, "map, ", "")
     )
   )
-  markdown_lines <- tidy_purl(markdown_params)
-  writeLines(markdown_lines, file.path(path, "inst", "shiny", "modules", "rep_markdown.R"))
+  quarto_lines <- tidy_purl(quarto_params)
+  writeLines(quarto_lines, file.path(path, "inst", "shiny", "modules", "rep_quarto.R"))
 
   # remove map from function calls if not async
   if (!async || !include_map){

@@ -16,7 +16,7 @@ generic template for developers to make their own applications. We are very grat
 added in *shinyscholar* are described in `NEWS`. 
 
 *Shinyscholar* also contains an example application with four components (Select, Plot, Reproduce, Template) each of which contain one or more modules (`select_query`, 
-`select_async`, `select_user`, `plot_hist`, `plot_scatter`, `plot_auto`, `rep_markdown`, `rep_renv`, `rep_refPackages` and `template_create`) and their code is found in the 
+`select_async`, `select_user`, `plot_hist`, `plot_scatter`, `plot_auto`, `rep_quarto`, `rep_renv`, `rep_refPackages` and `template_create`) and their code is found in the 
 `inst/shiny/modules` directory. Each of the modules in the Select and Plot components calls a function with the same name that is found in the `R` directory. The `select_query`
 module and underlying function is the most complex, containing various components for handling errors, both in the module and in the function. The other modules are very simple 
 but included to demonstrate how multiple components and modules can be used. The Reproduce component is used to generate a Quarto document that reproduces the analysis 
@@ -227,7 +227,7 @@ report. If `module_setting` is added to the list in `*_module_qmd` then the valu
 strings are quoted automatically.
 
 The HTML report can optionally include the outputs of the code, in which case the code is run when the report is rendered. Objects listed in `cached_objects` 
-(set in `create_template()` or by editing `cached_objects` in `rep_markdown.R`) are taken from `common` instead of being recreated, which is useful for data uploaded by the 
+(set in `create_template()` or by editing `cached_objects` in `rep_quarto.R`) are taken from `common` instead of being recreated, which is useful for data uploaded by the 
 user or objects that are slow to create. Any chunk that assigns a cached object (e.g. `raster <- ...`) is shown but not run, so code in the same chunk that is needed later 
 should be placed in a separate chunk. Some objects need converting before they can be saved, for example the example app uses `terra::wrap()` for `SpatRaster`s.
 

@@ -161,7 +161,7 @@ function(input, output, session) {
     lapply(COMPONENT_MODULES[[component]], function(module) {
       # Initialize event triggers for each module
       init(module$id)
-      if (module$id == "rep_markdown"){
+      if (module$id == "rep_quarto"){
         return <- do.call(get(module$server_function), args = list(id = module$id, common = common, parent_session = session, map = map, COMPONENT_MODULES))
       } else {
         return <- do.call(get(module$server_function), args = list(id = module$id, common = common, parent_session = session, map = map))

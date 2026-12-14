@@ -32,7 +32,7 @@ COMPONENT_MODULES <- list()
 
 # Load base modules
 base_module_configs <- c(
-  "modules/rep_markdown.yml",
+  "modules/rep_quarto.yml",
   "modules/rep_renv.yml",
   "modules/rep_refPackages.yml"
 )

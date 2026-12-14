@@ -186,9 +186,9 @@ test_that("Check create template function works as expected", {
     expect_true(file.exists(file.path(directory, name, "tests", "testthat", "helper_module_server.R")))
     expect_true(file.exists(file.path(directory, name, "tests", "testthat", "test-select_user.R")))
 
-    markdown_lines <- readLines(file.path(directory, name, "inst", "shiny", "modules", "rep_markdown.R"))
-    expect_true(any(grepl('cached_objects <- c("raster", "histogram")', markdown_lines, fixed = TRUE)))
-    expect_false(any(grepl("SpatRaster", markdown_lines)))
+    quarto_lines <- readLines(file.path(directory, name, "inst", "shiny", "modules", "rep_quarto.R"))
+    expect_true(any(grepl('cached_objects <- c("raster", "histogram")', quarto_lines, fixed = TRUE)))
+    expect_false(any(grepl("SpatRaster", quarto_lines)))
 
     if (suggests){
       devtools::document(file.path(directory, name))
@@ -238,9 +238,9 @@ test_that("Check create template function works with false settings", {
     expect_false(file.exists(file.path(directory, name, "inst", "shiny", "modules", "core_code.R")))
 
     # the caching code is included so that objects can be added later
-    markdown_lines <- readLines(file.path(directory, name, "inst", "shiny", "modules", "rep_markdown.R"))
-    expect_true(any(grepl("cached_objects <- c()", markdown_lines, fixed = TRUE)))
-    expect_true(any(grepl("cache_report_objects <- function", markdown_lines, fixed = TRUE)))
+    quarto_lines <- readLines(file.path(directory, name, "inst", "shiny", "modules", "rep_quarto.R"))
+    expect_true(any(grepl("cached_objects <- c()", quarto_lines, fixed = TRUE)))
+    expect_true(any(grepl("cache_report_objects <- function", quarto_lines, fixed = TRUE)))
 
     if (suggests){
       devtools::document(file.path(directory, name))

@@ -41,10 +41,10 @@ if (suggests){
     common
   }
 
-  test_that("{testServer}: rep_markdown only includes modules that have been used", {
+  test_that("{testServer}: rep_quarto only includes modules that have been used", {
     withr::local_dir(app_dir)
     common <- used_common()
-    shiny::testServer(module_server("rep_markdown"),
+    shiny::testServer(module_server("rep_quarto"),
                       args = list(common = common, COMPONENT_MODULES = component_modules), {
       session$setInputs(file_type = ".qmd", download = 1)
       lines <- readLines(output$dl_report)
@@ -60,10 +60,10 @@ if (suggests){
     })
   })
 
-  test_that("{testServer}: rep_markdown puts each component in a tab", {
+  test_that("{testServer}: rep_quarto puts each component in a tab", {
     withr::local_dir(app_dir)
     common <- used_common()
-    shiny::testServer(module_server("rep_markdown"),
+    shiny::testServer(module_server("rep_quarto"),
                       args = list(common = common, COMPONENT_MODULES = component_modules), {
       session$setInputs(file_type = ".qmd", download = 1)
       lines <- readLines(output$dl_report)
@@ -77,11 +77,11 @@ if (suggests){
     })
   })
 
-  test_that("{testServer}: rep_markdown includes rep_renv first when used", {
+  test_that("{testServer}: rep_quarto includes rep_renv first when used", {
     withr::local_dir(app_dir)
     common <- used_common()
     common$meta$rep_renv$used <- TRUE
-    shiny::testServer(module_server("rep_markdown"),
+    shiny::testServer(module_server("rep_quarto"),
                       args = list(common = common, COMPONENT_MODULES = component_modules), {
       session$setInputs(file_type = ".qmd", download = 1)
       lines <- readLines(output$dl_report)
@@ -90,12 +90,12 @@ if (suggests){
     })
   })
 
-  test_that("{testServer}: rep_markdown renders html without running the code", {
+  test_that("{testServer}: rep_quarto renders html without running the code", {
     skip_if_not(quarto::quarto_available())
     skip_on_cran()
     withr::local_dir(app_dir)
     common <- used_common()
-    shiny::testServer(module_server("rep_markdown"),
+    shiny::testServer(module_server("rep_quarto"),
                       args = list(common = common, COMPONENT_MODULES = component_modules), {
       session$setInputs(file_type = ".html", render = FALSE, download = 1)
       wait_for_render(render_task, session)
@@ -111,14 +111,14 @@ if (suggests){
     })
   })
 
-  test_that("{testServer}: rep_markdown renders html with outputs using cached objects", {
+  test_that("{testServer}: rep_quarto renders html with outputs using cached objects", {
     skip_if_not(quarto::quarto_available())
     skip_on_cran()
     withr::local_dir(app_dir)
     common <- used_common()
     common$meta$rep_renv$used <- TRUE
     common$raster <- raster
-    shiny::testServer(module_server("rep_markdown"),
+    shiny::testServer(module_server("rep_quarto"),
                       args = list(common = common, COMPONENT_MODULES = component_modules), {
       session$setInputs(file_type = ".html", render = TRUE, download = 1)
       wait_for_render(render_task, session)
@@ -133,12 +133,12 @@ if (suggests){
     })
   })
 
-  test_that("{testServer}: rep_markdown reports errors when rendering", {
+  test_that("{testServer}: rep_quarto reports errors when rendering", {
     skip_if_not(quarto::quarto_available())
     skip_on_cran()
     withr::local_dir(app_dir)
     common <- used_common()
-    shiny::testServer(module_server("rep_markdown"),
+    shiny::testServer(module_server("rep_quarto"),
                       args = list(common = common, COMPONENT_MODULES = component_modules), {
       # the raster is not cached and bio05.tif is not available so the code fails
       session$setInputs(file_type = ".html", render = TRUE, download = 1)
@@ -149,11 +149,11 @@ if (suggests){
     })
   })
 
-  test_that("{testServer}: rep_markdown waits for running tasks", {
+  test_that("{testServer}: rep_quarto waits for running tasks", {
     withr::local_dir(app_dir)
     common <- used_common()
     common$tasks$select_async <- list(status = function() "running")
-    shiny::testServer(module_server("rep_markdown"),
+    shiny::testServer(module_server("rep_quarto"),
                       args = list(common = common, COMPONENT_MODULES = component_modules), {
       session$setInputs(file_type = ".qmd", download = 1)
       expect_true(grepl("Please wait for all analyses to finish", common$logger()))
@@ -163,7 +163,7 @@ if (suggests){
 
   test_that("cache_report_objects saves objects and stops the chunks that create them running", {
     env <- new.env(parent = module_parent_env)
-    sys.source(file.path(app_dir, "modules", "rep_markdown.R"), envir = env)
+    sys.source(file.path(app_dir, "modules", "rep_quarto.R"), envir = env)
     report_dir <- withr::local_tempdir()
     qmd <- c("```{r}", "library(terra)", "```", "",
              "```{r}", "raster <- select_user('bio05.tif')", "```", "",

@@ -34,7 +34,7 @@ base_module_configs <- c(
   "modules/plot_scatter.yml",
   "modules/plot_auto.yml",
   "modules/plot_semi.yml",
-  "modules/rep_markdown.yml",
+  "modules/rep_quarto.yml",
   "modules/rep_renv.yml",
   "modules/rep_refPackages.yml",
   "modules/template_create.yml"

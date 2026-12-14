@@ -1,4 +1,4 @@
-rep_markdown_module_ui <- function(id) {
+rep_quarto_module_ui <- function(id) {
   ns <- shiny::NS(id)
   tagList(
     selectInput(ns("file_type"), label = "Select download file type",
@@ -14,7 +14,7 @@ rep_markdown_module_ui <- function(id) {
   )
 }
 
-rep_markdown_module_server <- function(id, common, parent_session, map, COMPONENT_MODULES) {
+rep_quarto_module_server <- function(id, common, parent_session, map, COMPONENT_MODULES) {
   moduleServer(id, function(input, output, session) {
 
     # Objects in common that are reused in the HTML report when outputs are

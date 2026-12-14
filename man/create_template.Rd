@@ -59,7 +59,7 @@ that are reused when the HTML report is rendered with outputs, instead of
 being recreated by running the code that created them. Useful for data
 uploaded by the user or objects that are slow to create. Default \code{c()}.
 Objects can be added later by editing \code{cached_objects} in
-\code{inst/shiny/modules/rep_markdown.R}.}
+\code{inst/shiny/modules/rep_quarto.R}.}
 
 \item{install}{logical. Whether to install the package. Default \code{FALSE}}
 
