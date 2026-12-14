@@ -47,7 +47,7 @@ core_save_module_server <- function(id, common, modules, COMPONENTS, main_input)
         class(temp) <- "common"
 
         temp$state$main <- list(
-          selected_module = sapply(COMPONENTS, function(x) main_input[[glue("{x}Sel")]], simplify = FALSE)
+          selected_module = sapply(names(COMPONENTS), function(x) main_input[[glue("{x}Sel")]], simplify = FALSE)
         )
 
         # Store app version

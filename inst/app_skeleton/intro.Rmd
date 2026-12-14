@@ -53,11 +53,11 @@ core_intro_module_server <- function(id, common, parent_session) {
 ```{r, renv.ignore = TRUE, purl = {{include_code}}}
                       c("a[data-value=\"Code\"]", "You can view the source code for the module", "left","$('a[data-value=\"Code\"]').trigger('click');"),
                       c("a[data-value=\"rep\"]", "You can download code to reproduce your analysis in the Session Code module", "bottom","$('a[data-value=\"rep\"]').trigger('click');
-                                                                                                                                          $('input[value=\"rep_markdown\"]').trigger('click');"),
+                                                                                                                                          $('input[value=\"rep_quarto\"]').trigger('click');"),
 ```
 ```{r, renv.ignore = TRUE, purl = {{!include_code}}}
                       c("a[data-value=\"rep\"]", "You can download code to reproduce your analysis in the Session Code module", "bottom","$('a[data-value=\"rep\"]').trigger('click');
-                                                                                                                                          $('input[value=\"rep_markdown\"]').trigger('click');"),
+                                                                                                                                          $('input[value=\"rep_quarto\"]').trigger('click');"),
 ```
 ```{r renv.ignore = TRUE}
                       c("a[data-value=\"{{first_component}}\"]", "When you are inside an analysis component...","bottom", "$('a[data-value=\"{{first_component}}\"]').trigger('click');"),

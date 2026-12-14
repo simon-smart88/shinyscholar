@@ -38,6 +38,6 @@ test_test_module_server <- function(id, common, parent_session, map) {
 })
 }
 
-test_test_module_rmd <- function(common) {
+test_test_module_qmd <- function(common) {
 
 }

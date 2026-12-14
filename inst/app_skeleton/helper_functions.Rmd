@@ -26,11 +26,8 @@ spurious <- function(x) {
   glue::glue
   R6::R6Class
   markdown::html_format
-```
-```{r renv.ignore = TRUE, purl = {{async}}}
   mirai::mirai
-```
-```{r renv.ignore = TRUE}
+  quarto::quarto_render
   renv::activate
   rmarkdown::github_document
 ```

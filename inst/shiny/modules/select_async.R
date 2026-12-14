@@ -145,8 +145,8 @@ select_async_module_map <- function(map, common) {
     addLayersControl(overlayGroups = name, options = layersControlOptions(collapsed = FALSE))
 }
 
-select_async_module_rmd <- function(common) {
-  # Variables used in the module's Rmd code
+select_async_module_qmd <- function(common) {
+  # Variables used in the module's qmd code
   list(
     select_async_date = common$meta$select_async$date,
     select_async_poly = common$meta$select_async$poly,

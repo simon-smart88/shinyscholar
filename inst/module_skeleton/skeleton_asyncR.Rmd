@@ -119,9 +119,9 @@
   # Map logic
 }
 ```
-```{r renv.ignore = TRUE, purl = {{rmd}} }
-{{id}}_module_rmd <- function(common) {
-  # Variables used in the module's Rmd code
+```{r renv.ignore = TRUE, purl = {{qmd}} }
+{{id}}_module_qmd <- function(common) {
+  # Variables used in the module's qmd code
   # Populate using metadata()
 }
 ```

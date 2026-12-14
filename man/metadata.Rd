@@ -26,7 +26,7 @@ complete the following steps:
 \item Add any inputs created dynamically i.e. those without an explicit
 line of code to generate them, for example those created inside a loop in a
 \code{renderUI} or from a 'leaflet' or 'DT' object.
-\item Use the objects in each \code{.Rmd} file to call the module's function.
+\item Use the objects in each \code{.qmd} file to call the module's function.
 }
 }
 \examples{
@@ -40,7 +40,7 @@ modules <- data.frame(
   "long_module" = c("demo"),
   "map" = c(FALSE),
   "result" = c(TRUE),
-  "rmd" = c(TRUE),
+  "qmd" = c(TRUE),
   "save" = c(TRUE),
   "download" = c(TRUE),
   "async" = c(FALSE))

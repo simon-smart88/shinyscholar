@@ -68,7 +68,9 @@ wait_for_tasks <- function(common, session, timeout = 300) {
     waiting <<- TRUE
     on.exit(waiting <<- FALSE)
     running <- function() {
-      any(vapply(common$tasks, function(task) {
+      # only real tasks complete, so ignore any test doubles
+      tasks <- Filter(function(task) inherits(task, "ExtendedTask"), common$tasks)
+      any(vapply(tasks, function(task) {
         shiny::isolate(task$status()) == "running"
       }, logical(1)))
     }

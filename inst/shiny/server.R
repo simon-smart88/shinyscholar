@@ -79,7 +79,7 @@ function(input, output, session) {
   })
 
   # Help Component
-  help_components <- COMPONENTS[!COMPONENTS == "rep"]
+  help_components <- names(COMPONENTS)[names(COMPONENTS) != "rep"]
   lapply(help_components, function(component) {
     btn_id <- paste0(component, "Help")
     observeEvent(input[[btn_id]], updateTabsetPanel(session, "main", "Component Guidance"))
@@ -161,7 +161,7 @@ function(input, output, session) {
     lapply(COMPONENT_MODULES[[component]], function(module) {
       # Initialize event triggers for each module
       init(module$id)
-      if (module$id == "rep_markdown"){
+      if (module$id == "rep_quarto"){
         return <- do.call(get(module$server_function), args = list(id = module$id, common = common, parent_session = session, map = map, COMPONENT_MODULES))
       } else {
         return <- do.call(get(module$server_function), args = list(id = module$id, common = common, parent_session = session, map = map))
