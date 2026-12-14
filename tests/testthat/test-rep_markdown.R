@@ -22,6 +22,15 @@ if (suggests){
     c("select_query", "select_user", "plot_hist", "plot_scatter", "rep_renv")
   )
 
+  # wait for the report to be rendered in the background
+  wait_for_render <- function(render_task, session) {
+    while (shiny::isolate(render_task$status()) == "running") {
+      later::run_now(0.1)
+      session$flushReact()
+    }
+    session$flushReact()
+  }
+
   used_common <- function() {
     common <- test_common()
     common$meta$select_user$path <- "bio05.tif"
@@ -37,8 +46,8 @@ if (suggests){
     common <- used_common()
     shiny::testServer(module_server("rep_markdown"),
                       args = list(common = common, COMPONENT_MODULES = component_modules), {
-      session$setInputs(file_type = ".qmd")
-      lines <- readLines(output$download)
+      session$setInputs(file_type = ".qmd", download = 1)
+      lines <- readLines(output$dl_report)
       expect_equal(lines[2], paste0('title: "shinyscholar session ', Sys.Date(), '"'))
       # library chunk, two select_user chunks and plot_scatter
       expect_equal(sum(grepl("^```\\{r", lines)), 4)
@@ -56,8 +65,8 @@ if (suggests){
     common <- used_common()
     shiny::testServer(module_server("rep_markdown"),
                       args = list(common = common, COMPONENT_MODULES = component_modules), {
-      session$setInputs(file_type = ".qmd")
-      lines <- readLines(output$download)
+      session$setInputs(file_type = ".qmd", download = 1)
+      lines <- readLines(output$dl_report)
       expect_equal(sum(lines == "::: {.panel-tabset}"), 1)
       expect_equal(tail(lines, 1), ":::")
       # headings must follow a blank line to be rendered as tabs
@@ -74,8 +83,8 @@ if (suggests){
     common$meta$rep_renv$used <- TRUE
     shiny::testServer(module_server("rep_markdown"),
                       args = list(common = common, COMPONENT_MODULES = component_modules), {
-      session$setInputs(file_type = ".qmd")
-      lines <- readLines(output$download)
+      session$setInputs(file_type = ".qmd", download = 1)
+      lines <- readLines(output$dl_report)
       expect_equal(sum(grepl("^```\\{r", lines)), 5)
       expect_lt(grep("renv::restore", lines), grep("select_user\\(", lines))
     })
@@ -88,8 +97,10 @@ if (suggests){
     common <- used_common()
     shiny::testServer(module_server("rep_markdown"),
                       args = list(common = common, COMPONENT_MODULES = component_modules), {
-      session$setInputs(file_type = ".html", render = FALSE)
-      html <- paste(readLines(output$download, warn = FALSE), collapse = "\n")
+      session$setInputs(file_type = ".html", render = FALSE, download = 1)
+      wait_for_render(render_task, session)
+      expect_match(report_file(), "\\.html$")
+      html <- paste(readLines(output$dl_report, warn = FALSE), collapse = "\n")
       expect_match(html, "plot_scatter")
       # the code is not folded
       expect_no_match(html, "View code")
@@ -109,8 +120,9 @@ if (suggests){
     common$raster <- raster
     shiny::testServer(module_server("rep_markdown"),
                       args = list(common = common, COMPONENT_MODULES = component_modules), {
-      session$setInputs(file_type = ".html", render = TRUE)
-      html <- paste(readLines(output$download, warn = FALSE), collapse = "\n")
+      session$setInputs(file_type = ".html", render = TRUE, download = 1)
+      wait_for_render(render_task, session)
+      html <- paste(readLines(output$dl_report, warn = FALSE), collapse = "\n")
       # the code runs using the cached raster, as bio05.tif is not available
       expect_match(html, "cell-output")
       expect_match(html, "View code")
@@ -121,7 +133,35 @@ if (suggests){
     })
   })
 
-  test_that("cache_objects saves objects and stops the chunks that create them running", {
+  test_that("{testServer}: rep_markdown reports errors when rendering", {
+    skip_if_not(quarto::quarto_available())
+    skip_on_cran()
+    withr::local_dir(app_dir)
+    common <- used_common()
+    shiny::testServer(module_server("rep_markdown"),
+                      args = list(common = common, COMPONENT_MODULES = component_modules), {
+      # the raster is not cached and bio05.tif is not available so the code fails
+      session$setInputs(file_type = ".html", render = TRUE, download = 1)
+      expect_warning(wait_for_render(render_task, session), "An error occurred when invoking the ExtendedTask")
+      expect_equal(shiny::isolate(render_task$status()), "error")
+      expect_true(grepl("An error occurred trying to produce the report", common$logger()))
+      expect_null(report_file())
+    })
+  })
+
+  test_that("{testServer}: rep_markdown waits for running tasks", {
+    withr::local_dir(app_dir)
+    common <- used_common()
+    common$tasks$select_async <- list(status = function() "running")
+    shiny::testServer(module_server("rep_markdown"),
+                      args = list(common = common, COMPONENT_MODULES = component_modules), {
+      session$setInputs(file_type = ".qmd", download = 1)
+      expect_true(grepl("Please wait for all analyses to finish", common$logger()))
+      expect_null(report_file())
+    })
+  })
+
+  test_that("cache_report_objects saves objects and stops the chunks that create them running", {
     env <- new.env(parent = module_parent_env)
     sys.source(file.path(app_dir, "modules", "rep_markdown.R"), envir = env)
     report_dir <- withr::local_tempdir()
@@ -131,11 +171,11 @@ if (suggests){
 
     common <- test_common()
     # objects that don't exist are not cached
-    expect_equal(env$cache_objects(qmd, common, "raster", report_dir), qmd)
+    expect_equal(env$cache_report_objects(qmd, common, "raster", report_dir), qmd)
     expect_false(file.exists(file.path(report_dir, "session_objects.rds")))
 
     common$raster <- raster
-    result <- env$cache_objects(qmd, common, "raster", report_dir)
+    result <- env$cache_report_objects(qmd, common, "raster", report_dir)
     cache <- readRDS(file.path(report_dir, "session_objects.rds"))
     expect_is(cache$raster, "PackedSpatRaster")
     # load chunk after the first chunk

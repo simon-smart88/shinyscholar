@@ -13,6 +13,7 @@ Imports:
     glue,
     knitcitations,
     markdown,
+    mirai,
     quarto,
     R6,
     renv,

@@ -240,7 +240,7 @@ test_that("Check create template function works with false settings", {
     # the caching code is included so that objects can be added later
     markdown_lines <- readLines(file.path(directory, name, "inst", "shiny", "modules", "rep_markdown.R"))
     expect_true(any(grepl("cached_objects <- c()", markdown_lines, fixed = TRUE)))
-    expect_true(any(grepl("cache_objects <- function", markdown_lines, fixed = TRUE)))
+    expect_true(any(grepl("cache_report_objects <- function", markdown_lines, fixed = TRUE)))
 
     if (suggests){
       devtools::document(file.path(directory, name))

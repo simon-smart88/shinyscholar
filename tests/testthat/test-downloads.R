@@ -16,7 +16,10 @@ if (suggests){
     app$click("plot_scatter-run")
     app$set_inputs(tabs = "rep")
     app$set_inputs(repSel = "rep_markdown")
-    sess_file <- app$get_download("rep_markdown-download")
+    app$set_inputs("rep_markdown-file_type" = ".qmd")
+    app$click("rep_markdown-download")
+    app$wait_for_value(input = "rep_markdown-complete")
+    sess_file <- app$get_download("rep_markdown-dl_report")
     expect_false(is.null(sess_file))
     lines <- readLines(sess_file)
     chunks <- sum(grepl("```\\{r", lines))
@@ -27,6 +30,16 @@ if (suggests){
     quarto::quarto_render(sess_file, quiet = TRUE)
     html_file <- sub("\\.qmd$", ".html", sess_file)
     expect_gt(file.info(html_file)$size, 100000)
+
+    # html report with outputs, rendered asynchronously using the cached raster
+    app$set_inputs("rep_markdown-file_type" = ".html")
+    app$set_inputs("rep_markdown-render" = TRUE)
+    previous <- app$get_value(input = "rep_markdown-complete")
+    app$click("rep_markdown-download")
+    app$wait_for_value(input = "rep_markdown-complete", ignore = list(previous), timeout = 120000)
+    html_file <- app$get_download("rep_markdown-dl_report")
+    html <- paste(readLines(html_file, warn = FALSE), collapse = "\n")
+    expect_match(html, "cell-output")
     app$stop()
     })
 

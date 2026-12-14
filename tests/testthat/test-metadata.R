@@ -154,7 +154,10 @@ if (suggests){
       app$click("test_test-run")
       app$set_inputs(tabs = "rep")
       app$set_inputs(repSel = "rep_markdown")
-      sess_file <- app$get_download("rep_markdown-download")
+      app$set_inputs("rep_markdown-file_type" = ".qmd")
+      app$click("rep_markdown-download")
+      app$wait_for_value(input = "rep_markdown-complete")
+      sess_file <- app$get_download("rep_markdown-dl_report")
       app$stop()
 
       expect_false(is.null(sess_file))
