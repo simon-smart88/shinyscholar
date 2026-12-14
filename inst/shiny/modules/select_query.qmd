@@ -3,6 +3,9 @@ Loads the raster image for the area selected on the map
 ```{r}
 poly <- {{select_query_poly}}
 raster <- select_query(poly, {{select_query_date}})
+```
+
+```{r}
 raster_name <- {{select_query_name}}
 
 raster_extent <- as.vector(terra::ext(raster))

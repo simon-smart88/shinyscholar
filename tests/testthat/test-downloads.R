@@ -20,7 +20,7 @@ if (suggests){
     expect_false(is.null(sess_file))
     lines <- readLines(sess_file)
     chunks <- sum(grepl("```\\{r", lines))
-    expect_equal(chunks, 3)
+    expect_equal(chunks, 4)
     target_line <- grep("raster_directory <- ", lines)
     lines[target_line] <- paste0('raster_directory <- "',gsub("bio05.tif","",raster_path),'"')
     writeLines(lines,sess_file)

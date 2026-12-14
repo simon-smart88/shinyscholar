@@ -4,6 +4,8 @@ format:
   html:
     embed-resources: true
     code-overflow: wrap
+    code-fold: true
+    code-summary: "View code"
 execute:
   warning: false
   message: false

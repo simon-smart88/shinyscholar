@@ -3,6 +3,9 @@ Uploads the user-specified raster image. If the raster is not in the current wor
 ```{r}
 raster_directory <- ""
 raster <- select_user(file.path(raster_directory, {{select_user_path}}))
+```
+
+```{r}
 raster_name <- {{select_user_name}}
 
 raster_extent <- as.vector(terra::ext(raster))

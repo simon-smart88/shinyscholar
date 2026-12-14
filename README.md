@@ -112,6 +112,7 @@ shinyscholar::create_template(path = file.path("~", "Documents"),
                               include_table = TRUE,
                               include_code = TRUE,
                               common_objects = common_objects, 
+                              cached_objects = c("raster"),
                               modules = modules, 
                               install = TRUE)
 ```
@@ -224,6 +225,11 @@ Writing this code can be semi-automated using the `metadata()` function once you
 This is a template for the Quarto document that can be used to reproduce the module. Objects from the `*_module_qmd` function are passed into this template when the user downloads the 
 report. If `module_setting` is added to the list in `*_module_qmd` then the value will be substituted for `{{module_setting}}` inside the .qmd. Values are inserted using `dput()` so character 
 strings are quoted automatically.
+
+The HTML report can optionally include the outputs of the code, in which case the code is run when the report is rendered. Objects listed in `cached_objects` 
+(set in `create_template()` or by editing `cached_objects` in `rep_markdown.R`) are taken from `common` instead of being recreated, which is useful for data uploaded by the 
+user or objects that are slow to create. Any chunk that assigns a cached object (e.g. `raster <- ...`) is shown but not run, so code in the same chunk that is needed later 
+should be placed in a separate chunk. Some objects need converting before they can be saved, for example the example app uses `terra::wrap()` for `SpatRaster`s.
 
 ##### .md
 This is a guidance document to explain the theoretical background behind the module and how it has been implemented. It should contain instructions on how to use the module, which functions the 

@@ -46,6 +46,12 @@ tidy_purl <- function(params){
 #' @param include_table logical. Whether to include a table tab. Default `TRUE`
 #' @param include_code logical. Whether to include a tab for viewing module
 #' code. Default `TRUE`
+#' @param cached_objects character vector. Names of objects in `common_objects`
+#' that are reused when the HTML report is rendered with outputs, instead of
+#' being recreated by running the code that created them. Useful for data
+#' uploaded by the user or objects that are slow to create. Default `c()`.
+#' Objects can be added later by editing `cached_objects` in
+#' `inst/shiny/modules/rep_markdown.R`.
 #' @param install logical. Whether to install the package. Default `FALSE`
 #' @param logger Stores all notification messages to be displayed in the Log
 #'   Window. Insert the logger reactive list here for running in
@@ -81,7 +87,8 @@ tidy_purl <- function(params){
 
 create_template <- function(path, name, common_objects, modules, author,
                             include_map = TRUE, include_table = TRUE,
-                            include_code = TRUE, install = FALSE, logger = NULL){
+                            include_code = TRUE, cached_objects = c(),
+                            install = FALSE, logger = NULL){
 
   # Check inputs ====
 
@@ -137,6 +144,17 @@ create_template <- function(path, name, common_objects, modules, author,
     conflicts <- paste(conflicts, collapse = ",")
     logger |> writeLog(type = "error", glue::glue("common_objects contains {conflicts} which are included
                                         in common by default. Please choose a different name."))
+    return()
+  }
+
+  if (length(cached_objects) > 0 && !is.character(cached_objects)){
+    logger |> writeLog(type = "error", "cached_objects must be a vector of character strings")
+    return()
+  }
+
+  if (!all(cached_objects %in% common_objects)){
+    missing_objects <- paste(cached_objects[!cached_objects %in% common_objects], collapse = ",")
+    logger |> writeLog(type = "error", glue::glue("cached_objects contains {missing_objects} which are not in common_objects"))
     return()
   }
 
@@ -428,14 +446,26 @@ create_template <- function(path, name, common_objects, modules, author,
     writeLines(yml_lines,  file.path(path, "inst", "shiny", "modules", paste0(module_name, ".yml")))
   }
 
-  # copy reproduce modules
+  # copy reproduce modules, except for the rep_markdown server which is
+  # created from a template
   rep_files <- list.files(system.file("shiny", "modules", package = "shinyscholar"),
                           pattern = "rep_", full.names = TRUE)
+  rep_files <- rep_files[basename(rep_files) != "rep_markdown.R"]
   lapply(rep_files, file.copy, file.path(path, "inst", "shiny", "modules"))
+
+  markdown_params <- c(
+    file = system.file("app_skeleton", "markdown.Rmd", package = "shinyscholar"),
+    list(app_library = name,
+         cached_objects = paste0("c(", paste(shQuote(cached_objects, type = "cmd"), collapse = ", "), ")"),
+         map_arg = ifelse(async && include_map, "map, ", "")
+    )
+  )
+  markdown_lines <- tidy_purl(markdown_params)
+  writeLines(markdown_lines, file.path(path, "inst", "shiny", "modules", "rep_markdown.R"))
 
   # remove map from function calls if not async
   if (!async || !include_map){
-   for (rep_mod in c("markdown", "refPackages", "renv")){
+   for (rep_mod in c("refPackages", "renv")){
      rep_path <- file.path(path, "inst", "shiny", "modules", paste0("rep_", rep_mod ,".R"))
      rep_lines <- readLines(rep_path)
      rep_lines <- gsub("id, common, parent_session, map", "id, common, parent_session", rep_lines)

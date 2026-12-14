@@ -55,6 +55,17 @@ test_that("Check create template returns expected errors", {
                "The specified app directory already exists")
 
   expect_error(create_template(path = directory, name = "shinydemo",
+               common_objects = common_objects, modules = modules, cached_objects = 1,
+               author = "Simon E. H. Smart", install = FALSE, logger = NULL),
+               "cached_objects must be a vector of character strings")
+
+  expect_error(create_template(path = directory, name = "shinydemo",
+               common_objects = common_objects, modules = modules,
+               cached_objects = c("raster", "model", "data"),
+               author = "Simon E. H. Smart", install = FALSE, logger = NULL),
+               "cached_objects contains model,data which are not in common_objects")
+
+  expect_error(create_template(path = directory, name = "shinydemo",
                  common_objects = common_objects, modules = "not_df",
                  author = "Simon E. H. Smart", install = FALSE, logger = NULL),
                  "modules must be a dataframe")
@@ -160,6 +171,7 @@ test_that("Check create template function works as expected", {
 
     create_template(path = directory, name = name,
          common_objects = common_objects, modules = modules,
+         cached_objects = c("raster", "histogram"),
          author = "Simon E. H. Smart", install = FALSE)
 
     expect_true(file.exists(file.path(directory, name, "inst", "shiny", "server.R")))
@@ -173,6 +185,10 @@ test_that("Check create template function works as expected", {
     expect_true(file.exists(file.path(directory, name, "inst", "shiny", "modules", "select_user.md")))
     expect_true(file.exists(file.path(directory, name, "tests", "testthat", "helper_module_server.R")))
     expect_true(file.exists(file.path(directory, name, "tests", "testthat", "test-select_user.R")))
+
+    markdown_lines <- readLines(file.path(directory, name, "inst", "shiny", "modules", "rep_markdown.R"))
+    expect_true(any(grepl('cached_objects <- c("raster", "histogram")', markdown_lines, fixed = TRUE)))
+    expect_false(any(grepl("SpatRaster", markdown_lines)))
 
     if (suggests){
       devtools::document(file.path(directory, name))
@@ -220,6 +236,11 @@ test_that("Check create template function works with false settings", {
     expect_false(file.exists(file.path(directory, name, "inst", "shiny", "modules", "select_user.qmd")))
     expect_false(file.exists(file.path(directory, name, "inst", "shiny", "modules", "core_mapping.R")))
     expect_false(file.exists(file.path(directory, name, "inst", "shiny", "modules", "core_code.R")))
+
+    # the caching code is included so that objects can be added later
+    markdown_lines <- readLines(file.path(directory, name, "inst", "shiny", "modules", "rep_markdown.R"))
+    expect_true(any(grepl("cached_objects <- c()", markdown_lines, fixed = TRUE)))
+    expect_true(any(grepl("cache_objects <- function", markdown_lines, fixed = TRUE)))
 
     if (suggests){
       devtools::document(file.path(directory, name))

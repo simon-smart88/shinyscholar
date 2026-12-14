@@ -13,6 +13,7 @@ create_template(
   include_map = TRUE,
   include_table = TRUE,
   include_code = TRUE,
+  cached_objects = c(),
   install = FALSE,
   logger = NULL
 )
@@ -52,6 +53,13 @@ report. Previously called \code{rmd}, which is still accepted with a warning
 
 \item{include_code}{logical. Whether to include a tab for viewing module
 code. Default \code{TRUE}}
+
+\item{cached_objects}{character vector. Names of objects in \code{common_objects}
+that are reused when the HTML report is rendered with outputs, instead of
+being recreated by running the code that created them. Useful for data
+uploaded by the user or objects that are slow to create. Default \code{c()}.
+Objects can be added later by editing \code{cached_objects} in
+\code{inst/shiny/modules/rep_markdown.R}.}
 
 \item{install}{logical. Whether to install the package. Default \code{FALSE}}
 
