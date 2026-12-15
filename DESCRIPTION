@@ -33,7 +33,8 @@ Authors@R:
       person("Hannah L.", "Owens", email = "hannah.owens@gmail.com", role = "ctb"),
       person("Sara", "Varela", email = "sara_varela@yahoo.com", role = "ctb"),
       person("Bruno", "Vilela", email = "bvilela@wustl.edu", role = "ctb"),
-      person("Robert", "Muscarella", email = "bob.muscarella@gmail.com", role = "ctb"))
+      person("Robert", "Muscarella", email = "bob.muscarella@gmail.com", role = "ctb"),
+      person("Ryan", "Field", role = "ctb"))
 Depends:
     R (>= 4.1.0)
 Imports:
