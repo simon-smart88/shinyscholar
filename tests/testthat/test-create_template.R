@@ -236,6 +236,9 @@ test_that("Check create template function works with false settings", {
     expect_false(file.exists(file.path(directory, name, "inst", "shiny", "modules", "select_user.qmd")))
     expect_false(file.exists(file.path(directory, name, "inst", "shiny", "modules", "core_mapping.R")))
     expect_false(file.exists(file.path(directory, name, "inst", "shiny", "modules", "core_code.R")))
+    expect_false(file.exists(file.path(directory, name, "inst", "shiny", "modules", "core_analytics.R")))
+    expect_false(file.exists(file.path(directory, name, "inst", "shiny", "www", "js", "google_analytics.js")))
+    expect_false(any(grepl("GOOGLE_ANALYTICS_ID", readLines(file.path(directory, name, "inst", "shiny", "global.R")))))
 
     # the caching code is included so that objects can be added later
     quarto_lines <- readLines(file.path(directory, name, "inst", "shiny", "modules", "rep_quarto.R"))
@@ -249,6 +252,68 @@ test_that("Check create template function works with false settings", {
       app <- shinytest2::AppDriver$new(app_dir = file.path(directory, name, "inst", "shiny"), name = "create_test")
       common <- app$get_value(export = "common")
       expect_true(is.null(common$raster))
+      app$stop()
+    }
+  })
+})
+
+test_that("Check create template includes analytics", {
+
+  withr::local_envvar(
+    R_USER_CACHE_DIR = tempfile(),
+  )
+
+  withr::with_temp_libpaths({
+    modules$map <- c(TRUE, TRUE, FALSE, FALSE)
+
+    directory <- tempfile()
+    dir.create(directory, recursive = TRUE)
+    name <- "shinyscholarf"
+    app_path <- file.path(directory, name)
+
+    create_template(path = directory, name = name,
+                    common_objects = common_objects, modules = modules,
+                    author = "Simon E. H. Smart", analytics = TRUE, install = FALSE)
+
+    expect_true(file.exists(file.path(app_path, "inst", "shiny", "modules", "core_analytics.R")))
+    for (js in c("cookies.js", "google_analytics.js", "js.cookie.min.js")){
+      expect_true(file.exists(file.path(app_path, "inst", "shiny", "www", "js", js)))
+    }
+    global_file <- file.path(app_path, "inst", "shiny", "global.R")
+    global_lines <- readLines(global_file)
+    expect_true(any(grepl('GOOGLE_ANALYTICS_ID <- ""', global_lines, fixed = TRUE)))
+    expect_true(any(grepl("core_analytics_module_ui", readLines(file.path(app_path, "inst", "shiny", "ui.R")))))
+    expect_true(any(grepl("core_analytics_module_server", readLines(file.path(app_path, "inst", "shiny", "server.R")))))
+    analytics_lines <- readLines(file.path(app_path, "inst", "shiny", "modules", "core_analytics.R"))
+    expect_true(any(grepl(paste0('package = "', name, '"'), analytics_lines, fixed = TRUE)))
+    expect_false(any(grepl("\\{\\{|\\}\\}", analytics_lines)))
+
+    if (suggests){
+      devtools::document(app_path)
+      pak::local_install(app_path, dependencies = FALSE)
+
+      # a warning is shown until the measurement ID is set
+      app <- shinytest2::AppDriver$new(app_dir = file.path(app_path, "inst", "shiny"), name = "create_analytics")
+      logger <- app$get_value(export = "logger")
+      expect_true(grepl("GOOGLE_ANALYTICS_ID has not been set", logger))
+      app$stop()
+
+      # once the ID is set, users are asked for consent and if they accept, a
+      # cookie stores their response and the analytics script is loaded
+      writeLines(sub('GOOGLE_ANALYTICS_ID <- ""', 'GOOGLE_ANALYTICS_ID <- "G-TEST"', global_lines, fixed = TRUE), global_file)
+      app <- shinytest2::AppDriver$new(app_dir = file.path(app_path, "inst", "shiny"), name = "create_analytics")
+      logger <- app$get_value(export = "logger")
+      expect_false(grepl("GOOGLE_ANALYTICS_ID", logger))
+      expect_match(app$get_text(".swal-title, .sweet-alert h2"), "Data protection notice")
+      expect_false(app$get_js("typeof gtag === 'function'"))
+      app$set_inputs("core_analytics-cookie_accept" = TRUE, allow_no_input_binding_ = TRUE)
+      expect_equal(app$get_js("Cookies.get('accept_analytics')"), "true")
+      expect_true(app$get_js("typeof gtag === 'function'"))
+      app$stop()
+
+      # the response is remembered
+      app <- shinytest2::AppDriver$new(app_dir = file.path(app_path, "inst", "shiny"), name = "create_analytics")
+      expect_true(app$get_js("typeof gtag === 'function'"))
       app$stop()
     }
   })

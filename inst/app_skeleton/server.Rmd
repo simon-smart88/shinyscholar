@@ -98,6 +98,20 @@ function(input, output, session) {
       })})
 ```
 
+```{r renv.ignore = TRUE, purl = {{analytics}}}
+  ######################## #
+  ### ANALYTICS ####
+  ######################## #
+
+  if (GOOGLE_ANALYTICS_ID == "") {
+    isolate(common$logger |> writeLog(
+      "Analytics are not enabled as GOOGLE_ANALYTICS_ID has not been set in global.R. ",
+      "<a href='https://support.google.com/analytics/answer/12270356' target='_blank'>Get an Analytics ID</a>"))
+  } else {
+    core_analytics_module_server("core_analytics", reactive(input$cookies), GOOGLE_ANALYTICS_ID, module)
+  }
+```
+
 ```{r renv.ignore = TRUE, purl = {{include_map}}}  
   ######################## #
   ### MAP TAB ####

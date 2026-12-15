@@ -12,6 +12,10 @@ library(leaflet)
 mirai::daemons(2)
 onStop(function() mirai::daemons(0))
 ```
+```{r renv.ignore = TRUE, purl = {{analytics}}}
+# The Google Analytics 4 measurement ID used to record usage, e.g. "G-XXXXXXXXXX"
+GOOGLE_ANALYTICS_ID <- ""
+```
 
 ```{r renv.ignore = TRUE}
 MB <- 1024^2

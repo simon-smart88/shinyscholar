@@ -153,6 +153,9 @@ shinyscholar 0.5.0
 - `create_template()` has a new `cached_objects` parameter for objects in `common` that are reused when rendering the report instead of being recreated, for example uploaded data. Chunks that assign cached objects are shown but not run.
 - Reports are rendered in the background using `ExtendedTask` and `{mirai}` so the app remains responsive.
 
+### Analytics
+- `create_template()` has a new `analytics` parameter (default `FALSE`) which adds a `core_analytics` module, adapted from [MetaInsight](https://github.com/CRSU-Apps/MetaInsight). Users are asked for consent and, if they accept, Google Analytics records which modules are used. The measurement ID is set in `GOOGLE_ANALYTICS_ID` in `global.R` and a message is shown in the log until it is set. The `template_create` module has a matching switch.
+
 ### Other changes
 - Module tests now use `shiny::testServer()` instead of `{shinytest2}` so that a single module can be tested without starting the whole app. `{shinytest2}` remains available in templates for whole-app tests such as saving and loading.
 - `writeLog()` has a new `go_to` parameter which takes the id of a module to navigate to when an error alert is closed.

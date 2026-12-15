@@ -14,6 +14,7 @@ create_template(
   include_table = TRUE,
   include_code = TRUE,
   cached_objects = c(),
+  analytics = FALSE,
   install = FALSE,
   logger = NULL
 )
@@ -60,6 +61,12 @@ being recreated by running the code that created them. Useful for data
 uploaded by the user or objects that are slow to create. Default \code{c()}.
 Objects can be added later by editing \code{cached_objects} in
 \code{inst/shiny/modules/rep_quarto.R}.}
+
+\item{analytics}{logical. Whether to include Google Analytics, which asks
+users for consent and records which modules are used. The measurement ID
+must be set by editing \code{GOOGLE_ANALYTICS_ID} in \code{inst/shiny/global.R} and a
+message is shown in the log until it is set. See
+\url{https://support.google.com/analytics/answer/12270356} for how to find the measurement ID. Default \code{FALSE}}
 
 \item{install}{logical. Whether to install the package. Default \code{FALSE}}
 
