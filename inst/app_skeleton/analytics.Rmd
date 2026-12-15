@@ -1,0 +1,86 @@
+```{r}
+# Adapted from MetaInsight (GPL-3)
+# https://github.com/CRSU-Apps/MetaInsight/blob/main/inst/shiny/modules/core_analytics.R
+
+# Ask the user for consent to use Google Analytics, in accordance with data
+# protection legislation
+analytics_consent_alert <- function() {
+  shinyalert::shinyalert(
+    title = "Data protection notice",
+    text = paste(
+      "<b>In accordance with data protection legislation, we would like to inform",
+      "you of the following before you use this application:</b>",
+      "<p>We collect usage data within {{app_library}} to analyse how it is used and",
+      "to improve it. By clicking Accept below, you consent to the use of this data",
+      "by us through Google Analytics. For details, please see the",
+      "<a href='https://policies.google.com/privacy?hl=en' target='_blank'>",
+      "Google Privacy & Terms</a>.</p>"),
+    type = "info",
+    html = TRUE,
+    closeOnEsc = FALSE,
+    confirmButtonText = "Accept",
+    showCancelButton = TRUE,
+    cancelButtonText = "Decline",
+    inputId = "cookie_accept"
+  )
+}
+
+# Load the Google Analytics script with the measurement ID inserted
+analytics_script <- function(google_analytics_id) {
+  script <- readLines(system.file("shiny", "www", "js", "google_analytics.js", package = "{{app_library}}"))
+  script <- gsub("<<GOOGLE_ANALYTICS_ID>>", google_analytics_id, script, fixed = TRUE)
+  tags$head(singleton(tags$script(HTML(paste(script, collapse = "\n")))))
+}
+
+core_analytics_module_ui <- function(id) {
+  ns <- shiny::NS(id)
+  tags$head(
+    # library for managing cookies
+    tags$script(src = file.path("resources", "js", "js.cookie.min.js")),
+    # passes the cookies to Shiny and sets them
+    tags$script(src = file.path("resources", "js", "cookies.js")),
+    uiOutput(ns("analytics_script"))
+  )
+}
+
+core_analytics_module_server <- function(id, cookies, google_analytics_id, module) {
+  moduleServer(id, function(input, output, session) {
+
+    # whether the user has consented to the use of analytics
+    consented <- reactiveVal(FALSE)
+
+    # once the cookies have been loaded, ask for consent if the user has not
+    # previously responded, or load the script if they previously accepted
+    observe({
+      if (is.null(cookies()$accept_analytics)) {
+        analytics_consent_alert()
+      } else if (as.logical(cookies()$accept_analytics)) {
+        output$analytics_script <- renderUI(analytics_script(google_analytics_id))
+        consented(TRUE)
+      }
+    }) |> bindEvent(cookies(), once = TRUE)
+
+    # store the response in a cookie, which is essential so is exempt from a
+    # separate cookie notice, and load the script if the user accepted
+    observe({
+      msg <- list(name = "accept_analytics", value = input$cookie_accept)
+      if (isolate(session$clientData$url_protocol) == "https:") {
+        session$sendCustomMessage("cookie-set-secure", msg)
+      } else {
+        session$sendCustomMessage("cookie-set", msg)
+      }
+      if (as.logical(input$cookie_accept)) {
+        output$analytics_script <- renderUI(analytics_script(google_analytics_id))
+      }
+      consented(as.logical(input$cookie_accept))
+    }) |> bindEvent(input$cookie_accept)
+
+    # record an event each time a module is selected
+    observe({
+      req(consented())
+      session$sendCustomMessage("add-event", list(value = module()))
+    }) |> bindEvent(module())
+
+  })
+}
+```

@@ -15,6 +15,7 @@ This module allows you to create and download a template for your own applicatio
 * Include map tab? - Whether to include the map tab in the results panel.
 * Include table tab? - Whether to include the table tab in the results panel.
 * Include code tab? - Whether to include the code tab in the results panel.
+* Include analytics? - Whether to record which modules are used with Google Analytics, after asking users for their consent. Set your measurement ID in `GOOGLE_ANALYTICS_ID` in `inst/shiny/global.R` - a message is shown in the log until it is set.
 * Options for each module - Whether each module should have map, results, Quarto code for the report (Qmd), save and download functionality and whether the module should run asynchronously (Async).
 * Common objects - These are the names of data structures that are shared between modules. The structures: meta, logger, state, and poly and used internally and an error will be returned if you try to use these again
 * Cached objects - Optional. Names of common objects that are reused when rendering the HTML report with outputs, instead of being recreated by the code, for example data uploaded by the user. These must also be listed in Common objects.

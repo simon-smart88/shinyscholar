@@ -52,6 +52,11 @@ tidy_purl <- function(params){
 #' uploaded by the user or objects that are slow to create. Default `c()`.
 #' Objects can be added later by editing `cached_objects` in
 #' `inst/shiny/modules/rep_quarto.R`.
+#' @param analytics logical. Whether to include Google Analytics, which asks
+#' users for consent and records which modules are used. The measurement ID
+#' must be set by editing `GOOGLE_ANALYTICS_ID` in `inst/shiny/global.R` and a
+#' message is shown in the log until it is set. See
+#' <https://support.google.com/analytics/answer/12270356> for how to find the measurement ID. Default `FALSE`
 #' @param install logical. Whether to install the package. Default `FALSE`
 #' @param logger Stores all notification messages to be displayed in the Log
 #'   Window. Insert the logger reactive list here for running in
@@ -88,7 +93,7 @@ tidy_purl <- function(params){
 create_template <- function(path, name, common_objects, modules, author,
                             include_map = TRUE, include_table = TRUE,
                             include_code = TRUE, cached_objects = c(),
-                            install = FALSE, logger = NULL){
+                            analytics = FALSE, install = FALSE, logger = NULL){
 
   # Check inputs ====
 
@@ -215,9 +220,9 @@ create_template <- function(path, name, common_objects, modules, author,
     return()
   }
 
-  if (!is.logical(c(include_map, include_table, include_code, install))){
+  if (!is.logical(c(include_map, include_table, include_code, analytics, install))){
     logger |> writeLog(type = "error", "include_map, include_table,
-                        include_code & install must be TRUE or FALSE")
+                        include_code, analytics & install must be TRUE or FALSE")
     return()
   }
 
@@ -308,6 +313,7 @@ create_template <- function(path, name, common_objects, modules, author,
          include_map = include_map,
          include_table = include_table,
          include_code = include_code,
+         analytics = analytics,
          async = async
          )
   )
@@ -323,6 +329,7 @@ create_template <- function(path, name, common_objects, modules, author,
          include_map = include_map,
          include_table = include_table,
          include_code = include_code,
+         analytics = analytics,
          async = async
     )
   )
@@ -355,6 +362,7 @@ create_template <- function(path, name, common_objects, modules, author,
     list(app_library = name,
          component_list = printVecAsis(full_component_list),
          include_map = include_map,
+         analytics = analytics,
          async = async
     )
   )
@@ -386,6 +394,7 @@ create_template <- function(path, name, common_objects, modules, author,
   core_modules <- c("intro", "save", "load")
   if (include_map) core_modules <- c(core_modules, "mapping")
   if (include_code) core_modules <- c(core_modules, "code")
+  if (analytics) core_modules <- c(core_modules, "analytics")
 
   for (c in core_modules){
     core_params$file <- system.file("app_skeleton", paste0(c, ".Rmd"), package = "shinyscholar")
@@ -534,6 +543,10 @@ create_template <- function(path, name, common_objects, modules, author,
   # copy www folder ====
   www_files <- system.file("shiny", "www", package = "shinyscholar")
   file.copy(www_files, file.path(path, "inst", "shiny"), recursive = TRUE)
+  if (analytics){
+    analytics_files <- list.files(system.file("app_skeleton", "www", "js", package = "shinyscholar"), full.names = TRUE)
+    file.copy(analytics_files, file.path(path, "inst", "shiny", "www", "js"))
+  }
 
   # copy helpers ====
 

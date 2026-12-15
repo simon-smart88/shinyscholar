@@ -14,6 +14,11 @@ tagList(
         script = file.path("resources", "js", "shinyjs-funcs.js"),
         functions = c("scrollLogger", "disableModule", "enableModule", "runOnEnter")
       ),
+```
+```{r renv.ignore = TRUE, purl = {{analytics}}}
+      core_analytics_module_ui("core_analytics"),
+```
+```{r renv.ignore = TRUE}
       tags$head(tags$link(href = "css/styles.css", rel = "stylesheet"),
     )),
     title = img(src = "logo.png", height = "50", width = "50"),
