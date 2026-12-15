@@ -43,6 +43,10 @@ rerun_test <- function(test_function, args){
   }
 }
 
+# chromote waits 10 seconds by default for Chrome to load the app, which slow CI
+# runners (particularly on Windows) sometimes exceed
+options(chromote.timeout = 60)
+
 # flag to check whether --no-suggests is being used
 suggests <- check_suggests(example = TRUE)
 
