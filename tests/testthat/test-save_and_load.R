@@ -18,7 +18,7 @@ test_that("Check save_and_load function returns errors as expected", {
   writeLines(lines, file.path(module_path, "test_test.R"))
   expect_warning(save_and_load(td), "invalidInput in test_test is not currently supported")
 
-  lines <- append(original, c('textInput(', 'ns("invalid"), "Text")'), insert_line)
+  lines <- append(original, 'textInput(ns(invalid), "Text")', insert_line)
   writeLines(lines, file.path(module_path, "test_test.R"))
   expect_warning(save_and_load(td), "No inputId could could be found for textInput")
 
@@ -112,6 +112,55 @@ test_that("Check save_and_load function keeps manually added lines", {
 
   expect_true(grepl('*manual_save = TRUE,*', r_out[save_start_line + 1]))
   expect_true(grepl('*manual_load = TRUE,*', r_out[load_start_line + 1]))
+})
+
+test_that("Check save_and_load function detects inputIds across multiple lines", {
+  test_files <- list.files(system.file("extdata", package = "shinyscholar"), pattern = "test_test*", full.names = TRUE)
+  td <- tempfile()
+  dir.create(td, recursive = TRUE)
+  module_directory <- file.path(td, "inst", "shiny", "modules")
+  dir.create(module_directory, recursive = TRUE)
+  file.copy(test_files, module_directory)
+
+  temp_file <- file.path(module_directory, "test_test.R")
+  original <- readLines(temp_file)
+  insert_line <- grep("textInput\\(inputId", original)
+  multiline_inputs <- c(
+    "    radioButtons(",
+    '      inputId = ns("ml_radio")',
+    "    ),",
+    "    textInput(",
+    '      ns("ml_text"),',
+    '      "Text"',
+    "    ),",
+    "    selectInput(",
+    '      label = "Select",',
+    '      inputId = ns("ml_select"),',
+    '      choices = c("A", "B")',
+    "    ),",
+    "    shinyWidgets::materialSwitch(",
+    "      inputId = ns(",
+    "        'ml_switch'",
+    "      ),",
+    '      label = "Switch",',
+    "      value = TRUE",
+    "    ),"
+  )
+  writeLines(append(original, multiline_inputs, insert_line), temp_file)
+
+  save_and_load(td)
+
+  r_out <- readLines(temp_file)
+
+  expect_true(any(grepl("ml_radio = input\\$ml_radio", r_out)))
+  expect_true(any(grepl("ml_text = input\\$ml_text", r_out)))
+  expect_true(any(grepl("ml_select = input\\$ml_select", r_out)))
+  expect_true(any(grepl("ml_switch = input\\$ml_switch", r_out)))
+
+  expect_true(any(grepl('updateRadioButtons\\(session, "ml_radio", selected = state\\$ml_radio\\)', r_out)))
+  expect_true(any(grepl('updateTextInput\\(session, "ml_text", value = state\\$ml_text\\)', r_out)))
+  expect_true(any(grepl('updateSelectInput\\(session, "ml_select", selected = state\\$ml_select\\)', r_out)))
+  expect_true(any(grepl('shinyWidgets::updateMaterialSwitch\\(session, "ml_switch", value = state\\$ml_switch\\)', r_out)))
 })
 
 if (suggests){
