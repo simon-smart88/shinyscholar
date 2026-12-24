@@ -20,6 +20,7 @@ template_create_module_ui <- function(id) {
     shinyWidgets::materialSwitch(ns("include_map"), "Include map tab?", TRUE, status = "success"),
     shinyWidgets::materialSwitch(ns("include_table"), "Include table tab?", TRUE, status = "success"),
     shinyWidgets::materialSwitch(ns("include_code"), "Include code tab?", TRUE, status = "success"),
+    shinyWidgets::materialSwitch(ns("analytics"), "Include analytics?", FALSE, status = "success"),
     div(class = "checkbox-group-container",
       uiOutput(ns("module_options"))
     ),
@@ -150,6 +151,7 @@ template_create_module_server <- function(id, common, parent_session, map) {
                         include_map = input$include_map,
                         include_table = input$include_table,
                         include_code = input$include_code,
+                        analytics = input$analytics,
                         modules = module_df,
                         common_objects = common_objects,
                         cached_objects = split_and_clean(input$cached),

@@ -111,6 +111,7 @@ shinyscholar::create_template(path = file.path("~", "Documents"),
                               include_map = TRUE,
                               include_table = TRUE,
                               include_code = TRUE,
+                              analytics = FALSE,
                               common_objects = common_objects, 
                               cached_objects = c("raster"),
                               modules = modules, 
@@ -253,6 +254,12 @@ relevant references.
 #### server.R and ui.R
 These should not require substantial editing unless you wish to change the layout or appearance of the app. One exception is the block of code in `server.R` that creates the table because this is 
 shared between modules. 
+
+#### Analytics
+If `analytics = TRUE` is used in `create_template()`, the app can record which modules are used with Google Analytics 4. On their first visit, users are asked for consent
+and their response is stored in a cookie. Analytics are only enabled once you set your measurement ID (e.g. `"G-XXXXXXXXXX"`) in `GOOGLE_ANALYTICS_ID` in `global.R` and
+a message is shown in the log until you do. The measurement ID is not secret, as it is included in the page sent to every user, so it is fine to commit it to your repository.
+The code is in `inst/shiny/modules/core_analytics.R` and was adapted from [MetaInsight](https://github.com/CRSU-Apps/MetaInsight).
 
 #### Theme
 The colour of elements in the app are controlled by the theme present in the `bslib::bs_theme()` function inside `ui.R`. The default theme used is `spacelab`, but you can choose your own from 
