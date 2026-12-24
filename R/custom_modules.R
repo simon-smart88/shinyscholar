@@ -58,14 +58,14 @@ create_module <- function(id, dir, map = FALSE, result = FALSE, qmd = FALSE, sav
          call. = FALSE)
   }
 
-  if (file.exists(file.path(dir, glue::glue("{id}.R")))){
-    stop("A module with that name already exists", call. = FALSE)
-  }
-
   module_dir <- file.path(dir, "inst", "shiny", "modules")
 
   if (!dir.exists(module_dir)){
     stop("No modules could be found in the specified folder")
+  }
+
+  if (!init && file.exists(file.path(module_dir, glue::glue("{id}.R")))){
+    stop("A module with that name already exists", call. = FALSE)
   }
 
   # only create the yml and edit global.R when not created with init() which otherwise creates them

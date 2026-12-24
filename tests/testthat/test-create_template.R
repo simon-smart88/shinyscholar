@@ -91,6 +91,12 @@ test_that("Check create template returns expected errors", {
   expect_true(file.exists(file.path(module_dir, "plot_extra.qmd")))
   expect_true(any(grepl("plot_extra_module_qmd", readLines(file.path(module_dir, "plot_extra.R")))))
 
+  module_file <- file.path(module_dir, "plot_extra.R")
+  writeLines("# existing code", module_file)
+  expect_error(create_module("plot_extra", file.path(rmd_directory, "shinydemo")),
+               "A module with that name already exists")
+  expect_equal(readLines(module_file), "# existing code")
+
   expect_error(create_template(path = "~", name = "shinydemo",
                common_objects = common_objects, modules = within(modules, rm("long_module")),
                author = "Simon E. H. Smart", install = FALSE, logger = NULL),
