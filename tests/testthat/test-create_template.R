@@ -509,3 +509,31 @@ test_that("Check a template matching the example app can produce a report", {
     app$stop()
   })
 })
+
+test_that("{testServer}: code tab of a new app handles modules without a function", {
+  skip_if_not(suggests)
+
+  directory <- tempfile()
+  dir.create(directory)
+  modules$map <- FALSE
+  create_template(path = directory, name = "shinydemo",
+                  common_objects = common_objects, modules = modules,
+                  author = "Simon E. H. Smart", include_map = FALSE, install = FALSE)
+
+  withr::local_package("shiny")
+  env <- new.env()
+  source(file.path(directory, "shinydemo", "inst", "shiny", "modules", "core_code.R"), local = env)
+  # the new app is not installed so look up the functions in this package
+  env$getFromNamespace <- function(x, ns) utils::getFromNamespace(x, "shinyscholar")
+  local_mocked_bindings(updateAceEditor = function(session, editorId, value) code <<- value,
+                        .package = "shinyAce")
+
+  expected <- c(rep_quarto = "There is no function for this module", plot_hist = "^plot_hist <- function")
+  for (module in names(expected)) {
+    code <- ""
+    shiny::testServer(env$core_code_module_server, args = list(common = list(), module = module), {
+      session$setInputs(code_choice = "Function")
+    })
+    expect_match(code, expected[[module]])
+  }
+})
