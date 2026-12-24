@@ -1,0 +1,6 @@
+Plots the data on a scatter plot
+
+```{r}
+scatterplot <- plot_scatter(raster, {{plot_scatter_sample}}, {{plot_scatter_axis}}, {{plot_scatter_name}})
+scatterplot()
+```

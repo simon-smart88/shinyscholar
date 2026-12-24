@@ -1,10 +1,9 @@
-# shinyscholar (v0.4.5)
+# shinyscholar (v0.5.0)
 
 [![R CMD check](https://github.com/simon-smart88/shinyscholar/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/simon-smart88/shinyscholar/actions/workflows/R-CMD-check.yaml)
 [![CRAN Status](https://www.r-pkg.org/badges/version/shinyscholar)](https://cran.r-project.org/package=shinyscholar)
 [![CRAN Downloads](https://cranlogs.r-pkg.org/badges/shinyscholar)](https://cran.r-project.org/package=shinyscholar)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.15078704.svg)](https://doi.org/10.5281/zenodo.15078704)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/simon-smart88/shinyscholar)
 
 <img src="https://raw.githubusercontent.com/simon-smart88/shinyscholar/master/inst/shiny/www/logo.png" width="259" height="300" align="right" style="border:10px solid white;">
 
@@ -17,10 +16,10 @@ generic template for developers to make their own applications. We are very grat
 added in *shinyscholar* are described in `NEWS`. 
 
 *Shinyscholar* also contains an example application with four components (Select, Plot, Reproduce, Template) each of which contain one or more modules (`select_query`, 
-`select_async`, `select_user`, `plot_hist`, `plot_scatter`, `plot_auto`, `rep_markdown`, `rep_renv`, `rep_refPackages` and `template_create`) and their code is found in the 
+`select_async`, `select_user`, `plot_hist`, `plot_scatter`, `plot_auto`, `rep_quarto`, `rep_renv`, `rep_refPackages` and `template_create`) and their code is found in the 
 `inst/shiny/modules` directory. Each of the modules in the Select and Plot components calls a function with the same name that is found in the `R` directory. The `select_query`
 module and underlying function is the most complex, containing various components for handling errors, both in the module and in the function. The other modules are very simple 
-but included to demonstrate how multiple components and modules can be used. The Reproduce component is used to generate an rmarkdown document that reproduces the analysis 
+but included to demonstrate how multiple components and modules can be used. The Reproduce component is used to generate a Quarto document that reproduces the analysis 
 conducted in the application. The Template component can be used to produce and download a template version of an app with the same features.
 
 To use *shinyscholar* to create new applications you can install with the following R code:
@@ -60,13 +59,22 @@ templates of shiny apps, e.g. `{golem}` and `{rhino}` but these are more generic
 * **flexible**: options for user uploads and downloads of results
 * **interactive**: includes an embedded zoomable `{leaflet}` map, sortable `{DF}` data tables, and visualizations of results
 * **instructive**: features guidance text that educates users about theoretical and analytical aspects of each step in the workflow
-* **reproducible**: users can download an `{rmarkdown}` .Rmd file that when run reproduces the analysis, and also save sessions and load them later
-* **reliable**: modules and their underlying functions are tested using `{testthat}` and `{shinytest2}`
+* **reproducible**: users can download a Quarto .qmd file that when run reproduces the analysis, or an HTML report, and also save sessions and load them later
+* **reliable**: modules and their underlying functions are tested using `{testthat}`, `shiny::testServer()` and `{shinytest2}`
 
 ## Use cases
 Shinyscholar is aimed towards creating applications for complex analyses that have several steps and where there may be multiple options for each step e.g. where the data is 
 sourced from, which model is used or how the results are plotted. It is probably not suitable for use if you have never developed a shiny app before, but if you have developed 
 a simple app which is growing in complexity, it should be fairly straightforward to migrate your code across. 
+
+### Examples
+
+In addition to Wallace, two applications have been developed using shinyscholar as a template:
+
+* *Disagapp* is for conducting disaggregation regression analyses, used to generate high resolution predictions from data aggregated at a county or state level. 
+The repository is at https://github.com/simon-smart88/disagapp and it is deployed to https://disagapp.le.ac.uk/ 
+* *MetaInsight* is for conducting network meta-analyses, used to determine the most effective medical treatment where multiple options exist. 
+The repository is at https://github.com/CRSU-Apps/MetaInsight/ and it is deployed to https://crsu.shinyapps.io/MetaInsight/ 
 
 ## Using shinyscholar as a template
 
@@ -90,7 +98,7 @@ modules <- data.frame(
 "long_module" = c("Upload your own data", "Query a database to obtain data", "Plot the data as a histogram", "Plot the data as a scatterplot"),
 "map" = c(TRUE, TRUE, FALSE, FALSE),
 "result" = c(FALSE, FALSE, TRUE, TRUE),
-"rmd" = c(TRUE, TRUE, TRUE, TRUE),
+"qmd" = c(TRUE, TRUE, TRUE, TRUE),
 "save" = c(TRUE, TRUE, TRUE, TRUE),
 "download" = c(FALSE, FALSE, TRUE, TRUE),
 "async" = c(FALSE, TRUE, FALSE, FALSE))
@@ -104,6 +112,7 @@ shinyscholar::create_template(path = file.path("~", "Documents"),
                               include_table = TRUE,
                               include_code = TRUE,
                               common_objects = common_objects, 
+                              cached_objects = c("raster"),
                               modules = modules, 
                               install = TRUE)
 ```
@@ -127,7 +136,7 @@ This creates a directory with the following structure:
 │       │   ├── core_save.R                                     Saves app
 │       │   ├── load_database.md                                Module guidance 
 │       │   ├── load_database.R                                 Module UI and server
-│       │   ├── load_database.Rmd                               Reproduces the module
+│       │   ├── load_database.qmd                               Reproduces the module
 │       │   ├── load_database.yml                               Module configuration
 │       │   ├── ... (repeated for other modules)
 │       ├── Rmd
@@ -140,8 +149,7 @@ This creates a directory with the following structure:
 │       │   ├── text_intro_tab.Rmd                              Sidebar on intro tab
 │       │   ├── text_loadsesh.Rmd                               Guidance for loading
 │       │   ├── text_team.Rmd                                   Lists developers
-│       │   ├── userReport_intro.Rmd                            Introduction to markdown
-│       │   └── userReport_module.Rmd                           
+│       │   └── userReport_intro.qmd                            Introduction to markdown
 │       └── www
 │           ├── css
 │           │   └── styles.css
@@ -175,7 +183,7 @@ changes to the app, or if using Rstudio, use Ctrl+Shift+B or Command+Shift+B. No
 #### Modules
 The `component` and `module` columns in the `modules` dataframe are combined to create an identifier for each module, e.g.` load_user` which is used to name the module files and functions within 
 them. In the following text `<identifier>` is used as a placeholder for the identifier of the module. After installing the initial version, the modules only contain skeleton code. Four files for 
-each module are created in `/inst/shiny/modules`; `<identifier>.R` contains the shiny code; `<identifier>.Rmd` reproduces the module; `<identifier>.md` contains guidance on how to use the module; 
+each module are created in `/inst/shiny/modules`; `<identifier>.R` contains the shiny code; `<identifier>.qmd` reproduces the module; `<identifier>.md` contains guidance on how to use the module; 
 `<identifier>.yml` is a configuration file. Each module calls a function named `<identifier>` which is found in `/R` in a file named `<identifier>_f.R`. It may be helpful to familiarise yourself 
 with the code for the existing application either by viewing the files in `/inst/shiny/modules` or by using the Code tab in the example app.
 
@@ -208,14 +216,20 @@ As in the `<identifier>_module_ui` function, the object ids need wrapping inside
 If `include_map` is `TRUE` and `modules$map` is `TRUE`, the module contains a `<identifier>_module_map` function. `map` is a `leafletProxy()` object created in the main server function so leaflet
 functions can be piped to it e.g. `map |> addRasterImage()` 
 
-If `modules$rmd` is `TRUE`, the module contains a `<identifier>_module_rmd` function, which creates a list of objects which are passed to the module's .Rmd file to reproduce the step in the
-analysis. The first `<identifier>_knit` object is a boolean used to control whether or not the module has been used and therefore whether the markdown should be included in the user's markdown.
+If `modules$qmd` is `TRUE`, the module contains a `<identifier>_module_qmd` function, which creates a list of objects which are passed to the module's .qmd file to reproduce the step in the
+analysis. The module's markdown is only included in the user's markdown if the module has been used, which is determined by whether the module has stored any
+metadata in `common$meta$<identifier>`.
 Writing this code can be semi-automated using the `metadata()` function once you have finished developing the module.
 
-##### .Rmd
-This is a template for the rmarkdown that can be used to reproduce the module. Objects from `*_module_rmd` are passed into this template when the user downloads the rmarkdown. Objects from the 
-`*_module_rmd` function are passed into the template when the document is knitted. If `module_setting` is added to the list in `*_module_rmd` then the value will be substituted for 
-`{{module_setting}}` inside the .Rmd. If `module_setting` is a character string, then you need to use `"{{module_setting}}"` inside the .Rmd.
+##### .qmd
+This is a template for the Quarto document that can be used to reproduce the module. Objects from the `*_module_qmd` function are passed into this template when the user downloads the 
+report. If `module_setting` is added to the list in `*_module_qmd` then the value will be substituted for `{{module_setting}}` inside the .qmd. Values are inserted using `dput()` so character 
+strings are quoted automatically.
+
+The HTML report can optionally include the outputs of the code, in which case the code is run when the report is rendered. Objects listed in `cached_objects` 
+(set in `create_template()` or by editing `cached_objects` in `rep_quarto.R`) are taken from `common` instead of being recreated, which is useful for data uploaded by the 
+user or objects that are slow to create. Any chunk that assigns a cached object (e.g. `raster <- ...`) is shown but not run, so code in the same chunk that is needed later 
+should be placed in a separate chunk. Some objects need converting before they can be saved, for example the example app uses `terra::wrap()` for `SpatRaster`s.
 
 ##### .md
 This is a guidance document to explain the theoretical background behind the module and how it has been implemented. It should contain instructions on how to use the module, which functions the 
@@ -258,13 +272,42 @@ to be installed. Alternatively to run uninstalled changes, create a `load_file_p
 "Run App" button in Rstudio.
 
 #### Testing
-One test file for each module is created by `create_template()` and placed in `tests/testthat/`. It contains one unit test for the function which checks that it returns `NULL` and one end-to-end
-test which runs the app runs and that one of the objects in `common` remains set as `NULL`. During development of the modules, you should add tests to check the function runs as expected, returns
+One test file for each module is created by `create_template()` and placed in `tests/testthat/`. It contains one unit test for the function which checks that it returns `NULL` (or a list
+for asynchronous modules) and one module test which runs the module and checks that its trigger fires and that one of the objects in `common` remains set as `NULL`. During development of the modules, you should add tests to check the function runs as expected, returns
 errors when it cannot run and that the function runs when called from the app.
 
 ##### Unit tests
 Unit tests should be added for each function called by each module to ensure that it produces the intended output and returns errors appropriately. These tests are run in the conventional manner
 by `{testthat}`. 
+
+##### Module tests
+Modules can be tested without `{shinytest2}` by using `shiny::testServer()`, which runs the module server function directly without starting the app or a browser, so these tests are
+much faster and more reliable than end-to-end tests. Helper functions in `tests/testthat/helper_module_server.R` load the module and create a fresh `common` object, which can be populated
+with any objects the module requires. Inside the test, inputs are set with `session$setInputs()` and then the state of `common` can be checked directly:
+
+```R
+test_that("{testServer}: plot_hist module creates a histogram", {
+  common <- test_common()
+  shiny::testServer(module_server("plot_hist"), args = list(common = common), {
+    # error when no raster loaded
+    session$setInputs(bins = "20", pal = "YlOrRd", run = 1)
+    expect_true(grepl("Please load a raster file", common$logger()))
+    expect_null(common$histogram)
+
+    # objects can be added to common inside the test
+    common$raster <- raster
+    common$meta$select_user$name <- "bio"
+    session$setInputs(run = 2)
+    expect_is(common$histogram, "function")
+    expect_equal(common$meta$plot_hist$bins, 20)
+    expect_is(output$hist, "list")
+    expect_equal(session$returned$save(), list(bins = "20", pal = "YlOrRd"))
+  })
+})
+```
+
+JavaScript is not run inside these tests, so functionality relying on it (e.g. `{shinyjs}`) needs to be tested end-to-end. As the package needs to be loaded for the helpers to work,
+tests should be run using `devtools::test()` or `devtools::test_active_file()`.
 
 ##### End-to-end testing
 End-to-end testing is used to validate that the app itself functions and uses `{shinytest2}`. Tests can be recorded using `shinytest2::record_test()` but the snapshot functionality of the package
@@ -293,7 +336,7 @@ the component's modules in `base_module_configs` in `global.R` and may need adju
 objects that the modules creates must be added to `common.R`. The intro tab also needs manually updating found in `inst/shiny/Rmd/text_intro_tab.Rmd`.
 
 #### Adding extra components
-To add a new component, several manual steps are required. Edit the `COMPONENTS` vector in `global.R` with the short name of the new component in the relevant position. In `ui.R`, search for
+To add a new component, several manual steps are required. Edit the `COMPONENTS` vector in `global.R` to add `<short name> = "<long name>"` for the new component in the relevant position. The long name is used as the heading for the component in the reproducible report. In `ui.R`, search for
 `window_title` and then insert `nav_panel("<long name>", value = "<short name>"),` in the relevant position of the other components. Then also in `ui.R` search for `insert_modules_ui` and 
 add `insert_modules_ui("<short name>", "<long name>"),` in the relevant position. Finally add modules as explained in the section above.
 
@@ -318,7 +361,7 @@ stored at this point when the function is called.
 ##### Logging
 Because the asynchronous tasks are run in a different R session, `common$logger` is no longer accessible from inside the module's function and therefore cannot be used to send messages to the 
 logger directly. Instead, an `async` parameter needs to be added to the function and error messages can be passed to `return(async |> asyncLog("message", type = "error"))` which returns the 
-error when used asynchronously or passes the message to `stop()` when not used asynchronously, for example in the .Rmd.
+error when used asynchronously or passes the message to `stop()` when not used asynchronously, for example in the .qmd.
 
 ##### Receiving results
 A separate `observe()` named `results` is required to listen for the result of the task available at `common$tasks$<identifier>$result()` but to prevent endless loops, we must stop the observer 
@@ -329,8 +372,11 @@ object returned by the function should be checked and either passed to `common$l
 In the default implementation, only the mapping function of the currently selected module can be called, which prevents the result of an asynchronous task being added to the map. 
 Instead `map` is passed as an argument to the module server function and then called once the result has been produced using `do.call("<identifier>_module_map", list(map, common))`.
 
-##### End-to-end testing
-The task needs to started using `app$click(selector = "#<identifier>-run")`. `{shinytest2}` cannot detect that an asynchronous task is running and so the `timeout` parameter of 
+##### Testing
+Asynchronous modules can be tested with `shiny::testServer()` in exactly the same way as other modules. After each call to `session$setInputs()`, the helpers wait for any running tasks
+in `common$tasks` to complete and for the results to be loaded into `common`, so no extra code is needed in the test.
+
+For end-to-end tests using `{shinytest2}`, the task needs to started using `app$click(selector = "#<identifier>-run")`. `{shinytest2}` cannot detect that an asynchronous task is running and so the `timeout` parameter of 
 `shinytest2::AppDriver()` must be set to allow sufficient time for the function to run. An `input` value should be set inside `results` using 
 `shinyjs::runjs("Shiny.setInputValue('<identifier>-complete', 'complete');")` which can then be detected inside the test using `app$wait_for_value(input = "<identifier>-complete")` 
 to indicate that the task has completed.

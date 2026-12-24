@@ -7,9 +7,9 @@
 #' @keywords internal
 
 tidy_purl <- function(params){
-  rmd <- do.call(knitr::knit_expand, params)
+  expanded <- do.call(knitr::knit_expand, params)
   temp <- tempfile()
-  writeLines(rmd, glue::glue("{temp}.Rmd"))
+  writeLines(expanded, glue::glue("{temp}.Rmd"))
   knitr::purl(glue::glue("{temp}.Rmd"), glue::glue("{temp}.R"), quiet = TRUE)
   lines <- readLines(glue::glue("{temp}.R"))
   lines <- lines[!grepl("^## ----*", lines)]
@@ -35,7 +35,8 @@ tidy_purl <- function(params){
 #'  \item `long_module` character. Full module name displayed to the user, formatted appropriately
 #'  \item `map` logical. Whether or not the module interacts with the map
 #'  \item `result` logical. Whether or not the module produces results
-#'  \item `rmd` logical. Whether or not the module is included in the markdown
+#'  \item `qmd` logical. Whether or not the module is included in the reproducible
+#'  report. Previously called `rmd`, which is still accepted with a warning
 #'  \item `save` logical. Whether or not the input values of the module should be saved
 #'  \item `download` logical. Whether or not the module should include a downloadHandler
 #'  \item `async` logical. Whether or not the module will run asynchronously
@@ -45,6 +46,12 @@ tidy_purl <- function(params){
 #' @param include_table logical. Whether to include a table tab. Default `TRUE`
 #' @param include_code logical. Whether to include a tab for viewing module
 #' code. Default `TRUE`
+#' @param cached_objects character vector. Names of objects in `common_objects`
+#' that are reused when the HTML report is rendered with outputs, instead of
+#' being recreated by running the code that created them. Useful for data
+#' uploaded by the user or objects that are slow to create. Default `c()`.
+#' Objects can be added later by editing `cached_objects` in
+#' `inst/shiny/modules/rep_quarto.R`.
 #' @param install logical. Whether to install the package. Default `FALSE`
 #' @param logger Stores all notification messages to be displayed in the Log
 #'   Window. Insert the logger reactive list here for running in
@@ -63,7 +70,7 @@ tidy_purl <- function(params){
 #' "Plot the data as a histogram", "Plot the data as a scatterplot"),
 #' "map" = c(TRUE, TRUE, FALSE, FALSE),
 #' "result" = c(FALSE, FALSE, TRUE, TRUE),
-#' "rmd" = c(TRUE, TRUE, TRUE, TRUE),
+#' "qmd" = c(TRUE, TRUE, TRUE, TRUE),
 #' "save" = c(TRUE, TRUE, TRUE, TRUE),
 #' "download" = c(FALSE, FALSE, TRUE, TRUE),
 #' "async" = c(TRUE, FALSE, FALSE, FALSE))
@@ -80,7 +87,8 @@ tidy_purl <- function(params){
 
 create_template <- function(path, name, common_objects, modules, author,
                             include_map = TRUE, include_table = TRUE,
-                            include_code = TRUE, install = FALSE, logger = NULL){
+                            include_code = TRUE, cached_objects = c(),
+                            install = FALSE, logger = NULL){
 
   # Check inputs ====
 
@@ -139,12 +147,28 @@ create_template <- function(path, name, common_objects, modules, author,
     return()
   }
 
+  if (length(cached_objects) > 0 && !is.character(cached_objects)){
+    logger |> writeLog(type = "error", "cached_objects must be a vector of character strings")
+    return()
+  }
+
+  if (!all(cached_objects %in% common_objects)){
+    missing_objects <- paste(cached_objects[!cached_objects %in% common_objects], collapse = ",")
+    logger |> writeLog(type = "error", glue::glue("cached_objects contains {missing_objects} which are not in common_objects"))
+    return()
+  }
+
   if (!is.data.frame(modules)){
     logger |> writeLog(type = "error", "modules must be a dataframe")
     return()
   }
 
-  module_columns <- c("component", "long_component", "module", "long_module", "map", "result", "rmd", "save", "download", "async")
+  if ("rmd" %in% colnames(modules) && !("qmd" %in% colnames(modules))){
+    logger |> writeLog(type = "warning", "As of v0.5.0 the rmd column of the modules dataframe has been renamed to qmd")
+    colnames(modules)[colnames(modules) == "rmd"] <- "qmd"
+  }
+
+  module_columns <- c("component", "long_component", "module", "long_module", "map", "result", "qmd", "save", "download", "async")
 
   if (!all(module_columns %in% colnames(modules))){
     missing_column <- module_columns[!(module_columns %in% colnames(modules))]
@@ -213,11 +237,6 @@ create_template <- function(path, name, common_objects, modules, author,
   description_template <- system.file("app_skeleton", "DESCRIPTION", package = "shinyscholar")
   description_lines <- readLines(description_template)
   description_lines[1] <- glue::glue("Package: {name}")
-
-  if (async){
-    markdown_line <- grep("* markdown*", description_lines)
-    description_lines <- append(description_lines, "    mirai,", markdown_line + 1)
-  }
 
   if (include_map){
     markdown_line <- grep("* markdown*", description_lines)
@@ -327,7 +346,9 @@ create_template <- function(path, name, common_objects, modules, author,
 
   # Create global ====
 
-  full_component_list <- c(components$component, "rep")
+  full_component_list <- components$long_component
+  names(full_component_list) <- components$component
+  full_component_list <- c(full_component_list, rep = "Reproduce")
 
   global_params <- c(
     file = system.file("app_skeleton", "global.Rmd", package = "shinyscholar"),
@@ -390,7 +411,7 @@ create_template <- function(path, name, common_objects, modules, author,
                         dir = path,
                         map = modules$map[m],
                         result = modules$result[m],
-                        rmd = modules$rmd[m],
+                        qmd = modules$qmd[m],
                         save = modules$save[m],
                         download = modules$download[m],
                         async = modules$async[m],
@@ -420,14 +441,26 @@ create_template <- function(path, name, common_objects, modules, author,
     writeLines(yml_lines,  file.path(path, "inst", "shiny", "modules", paste0(module_name, ".yml")))
   }
 
-  # copy reproduce modules
+  # copy reproduce modules, except for the rep_quarto server which is
+  # created from a template
   rep_files <- list.files(system.file("shiny", "modules", package = "shinyscholar"),
                           pattern = "rep_", full.names = TRUE)
+  rep_files <- rep_files[basename(rep_files) != "rep_quarto.R"]
   lapply(rep_files, file.copy, file.path(path, "inst", "shiny", "modules"))
+
+  quarto_params <- c(
+    file = system.file("app_skeleton", "quarto.Rmd", package = "shinyscholar"),
+    list(app_library = name,
+         cached_objects = paste0("c(", paste(shQuote(cached_objects, type = "cmd"), collapse = ", "), ")"),
+         map_arg = ifelse(async && include_map, "map, ", "")
+    )
+  )
+  quarto_lines <- tidy_purl(quarto_params)
+  writeLines(quarto_lines, file.path(path, "inst", "shiny", "modules", "rep_quarto.R"))
 
   # remove map from function calls if not async
   if (!async || !include_map){
-   for (rep_mod in c("markdown", "refPackages", "renv")){
+   for (rep_mod in c("refPackages", "renv")){
      rep_path <- file.path(path, "inst", "shiny", "modules", paste0("rep_", rep_mod ,".R"))
      rep_lines <- readLines(rep_path)
      rep_lines <- gsub("id, common, parent_session, map", "id, common, parent_session", rep_lines)
@@ -442,27 +475,27 @@ create_template <- function(path, name, common_objects, modules, author,
   writeLines(renv_lines, renv_path)
 
   # Rmds ====
-  # copy existing rmds
+  # copy existing rmds and the report introduction
   rmd_files <- list.files(system.file("shiny", "Rmd", package = "shinyscholar"),
-                          pattern = ".Rmd", full.names = TRUE)
+                          pattern = "\\.(Rmd|qmd)$", full.names = TRUE)
 
   # exclude guidance for existing components and intro tab
   rmd_files <- rmd_files[!grepl("gtext_plot|gtext_select|text_intro_tab", rmd_files)]
   lapply(rmd_files, file.copy, file.path(path, "inst", "shiny", "Rmd"))
 
   # fix library calls in intro
-  rmd_intro_lines <- readLines(file.path(path, "inst", "shiny", "Rmd", "userReport_intro.Rmd"))
-  terra_line <- grep("*library\\(terra)*", rmd_intro_lines)
-  rmd_intro_lines <- rmd_intro_lines[-terra_line]
+  intro_lines <- readLines(file.path(path, "inst", "shiny", "Rmd", "userReport_intro.qmd"))
+  terra_line <- grep("*library\\(terra)*", intro_lines)
+  intro_lines <- intro_lines[-terra_line]
 
-  rmd_intro_lines <- gsub("shinyscholar", name, rmd_intro_lines)
-  rmd_intro_lines <- gsub("v\\d+\\.\\d+\\.\\d+", "v0.0.1", rmd_intro_lines)
+  intro_lines <- gsub("shinyscholar", name, intro_lines)
+  intro_lines <- gsub("v\\d+\\.\\d+\\.\\d+", "v0.0.1", intro_lines)
 
   if (!include_map){
-    leaflet_line <- grep("*library\\(leaflet)*", rmd_intro_lines)
-    rmd_intro_lines <- rmd_intro_lines[-leaflet_line]
+    leaflet_line <- grep("*library\\(leaflet)*", intro_lines)
+    intro_lines <- intro_lines[-leaflet_line]
   }
-  writeLines(rmd_intro_lines, file.path(path, "inst", "shiny", "Rmd", "userReport_intro.Rmd"))
+  writeLines(intro_lines, file.path(path, "inst", "shiny", "Rmd", "userReport_intro.qmd"))
 
   # Intro tab====
   number_word <- c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")

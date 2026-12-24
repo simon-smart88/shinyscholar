@@ -27,7 +27,7 @@ core_intro_module_server <- function(id, common, parent_session) {
                         c("div[id=\"messageLog\"]", "Messages will appear in the log window", "bottom", NA),
                         c("a[data-value=\"Code\"]", "You can view the source code for the module", "left","$('a[data-value=\"Code\"]').trigger('click');"),
                         c("a[data-value=\"rep\"]", "You can download code to reproduce your analysis in the Session Code module", "bottom","$('a[data-value=\"rep\"]').trigger('click');
-                                                                                                                                            $('input[value=\"rep_markdown\"]').trigger('click');"),
+                                                                                                                                            $('input[value=\"rep_quarto\"]').trigger('click');"),
                         c("a[data-value=\"select\"]", "When you are inside an analysis component...","bottom", "$('a[data-value=\"select\"]').trigger('click');"),
                         c("a[data-value=\"Save\"]", "you can download a file which saves the state of the app", "left", "$('a[data-value=\"Save\"]').trigger('click');"),
                         c("a[data-value=\"intro\"]", "Next time you visit...", "bottom", "$('a[data-value=\"intro\"]').trigger('click');"),

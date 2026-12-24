@@ -24,6 +24,7 @@ template_create_module_ui <- function(id) {
       uiOutput(ns("module_options"))
     ),
     textInput(ns("common"), "Common objects"),
+    textInput(ns("cached"), "Cached objects (optional)"),
     textInput(ns("author"), "Author"),
     uiOutput(ns("download_out"))
   )
@@ -57,6 +58,10 @@ template_create_module_server <- function(id, common, parent_session, map) {
       validate(need(length(split_and_clean(input[[paste0("mod",c)]])) == length(split_and_clean(input[[paste0("long_mod",c)]])),
                     glue::glue("Modules and Long modules for component {components[c]} are different lengths")))
       }
+      cached_objects <- split_and_clean(input$cached)
+      missing_objects <- cached_objects[!cached_objects %in% split_and_clean(input$common)]
+      validate(need(length(missing_objects) == 0,
+                    glue::glue("Cached objects must also be common objects: {paste(missing_objects, collapse = ', ')}")))
       downloadButton(session$ns("download"), "Download!")
     })
 
@@ -107,9 +112,9 @@ template_create_module_server <- function(id, common, parent_session, map) {
     output$module_options <- renderUI({
 
       if (input$include_map){
-        choices <- c("Map", "Results", "Rmd", "Save", "Download", "Async")
+        choices <- c("Map", "Results", "Qmd", "Save", "Download", "Async")
       } else {
-        choices <- c("Results", "Rmd", "Save", "Download", "Async")
+        choices <- c("Results", "Qmd", "Save", "Download", "Async")
       }
 
       lapply(module_list(), function(id){shinyWidgets::checkboxGroupButtons(
@@ -120,8 +125,8 @@ template_create_module_server <- function(id, common, parent_session, map) {
 
       module_options <- reactive({
         df <- t(as.data.frame(lapply(module_list(), function(x){
-          c("Map", "Results", "Rmd", "Save", "Download", "Async") %in% input[[x]]})))
-        colnames(df) <- c("map", "result", "rmd", "save", "download", "async")
+          c("Map", "Results", "Qmd", "Save", "Download", "Async") %in% input[[x]]})))
+        colnames(df) <- c("map", "result", "qmd", "save", "download", "async")
         df
       })
 
@@ -143,10 +148,11 @@ template_create_module_server <- function(id, common, parent_session, map) {
         create_template(path = tmpdir,
                         name = input$name,
                         include_map = input$include_map,
-                        include_table = input$include_map,
-                        include_code = input$include_map,
+                        include_table = input$include_table,
+                        include_code = input$include_code,
                         modules = module_df,
                         common_objects = common_objects,
+                        cached_objects = split_and_clean(input$cached),
                         author = input$author,
                         install = FALSE)
 

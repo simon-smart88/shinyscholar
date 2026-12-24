@@ -9,6 +9,7 @@ save_hist_test <- function(path, save_path){
   app$set_inputs(plotSel = "plot_hist")
   app$set_inputs("plot_hist-bins" = 100)
   app$click("plot_hist-run")
+  app$wait_for_idle()
   app$set_inputs(main = "Save")
   tryCatch({app$get_download("core_save-save_session", filename = save_path)},
            finally = app$stop())
@@ -24,6 +25,7 @@ save_scat_test <- function(path, save_path){
   app$set_inputs(tabs = "plot")
   app$set_inputs(plotSel = "plot_scatter")
   app$click("plot_scatter-run")
+  app$wait_for_idle()
   app$set_inputs(main = "Save")
   tryCatch({app$get_download("core_save-save_session", filename = save_path)},
            finally = app$stop())

@@ -14,10 +14,10 @@ test_that("Check metadata function returns errors as expected", {
   expect_error(metadata(td, "not_there"), "The specified module does not exist")
 
   original <- readLines(file.path(module_path, "test_test.R"))
-  rmd_func_line <- grep("*module_rmd <- function(common)*", original)
-  lines <- original[-rmd_func_line]
+  qmd_func_line <- grep("*module_qmd <- function(common)*", original)
+  lines <- original[-qmd_func_line]
   writeLines(lines, file.path(module_path, "test_test.R"))
-  expect_warning(metadata(td), "The test_test_module_rmd function could not be located")
+  expect_warning(metadata(td), "The test_test_module_qmd function could not be located")
 
   metadata_line <- grep("*# METADATA ####*", original)
   lines <- original[-metadata_line]
@@ -46,7 +46,7 @@ test_that("Check metadata function adds lines as expected", {
   shinyscholar::metadata(td)
 
   r_out <- readLines(file.path(module_path, "test_test.R"))
-  rmd_out <- readLines(file.path(module_path, "test_test.Rmd"))
+  rmd_out <- readLines(file.path(module_path, "test_test.qmd"))
 
   expect_true(any(grepl("*common\\$meta\\$test_test\\$used <- TRUE*", r_out)))
   expect_true(any(grepl("*common\\$meta\\$test_test\\$checkbox <- input\\$checkbox*", r_out)))
@@ -62,7 +62,6 @@ test_that("Check metadata function adds lines as expected", {
   expect_true(any(grepl("*common\\$meta\\$test_test\\$single_quote <- input\\$single_quote*", r_out)))
   expect_true(any(grepl("*common\\$meta\\$test_test\\$switch <- input\\$switch*", r_out)))
 
-  expect_true(any(grepl("*test_test_knit = !is.null\\(common\\$meta\\$test_test\\$used\\),*", r_out)))
   expect_true(any(grepl("*test_test_checkbox = common\\$meta\\$test_test\\$checkbox,*", r_out)))
   expect_true(any(grepl("*test_test_checkboxgroup = common\\$meta\\$test_test\\$checkboxgroup,*", r_out)))
   expect_true(any(grepl("*test_test_date = common\\$meta\\$test_test\\$date,*", r_out)))
@@ -157,7 +156,7 @@ if (suggests){
         "long_module" = c("test"),
         "map" = c(TRUE),
         "result" = c(TRUE),
-        "rmd" = c(TRUE),
+        "qmd" = c(TRUE),
         "save" = c(TRUE),
         "download" = c(TRUE),
         "async" = c(FALSE))
@@ -199,8 +198,11 @@ if (suggests){
       app$upload_file("test_test-file" = upload_path)
       app$click("test_test-run")
       app$set_inputs(tabs = "rep")
-      app$set_inputs(repSel = "rep_markdown")
-      sess_file <- app$get_download("rep_markdown-download")
+      app$set_inputs(repSel = "rep_quarto")
+      app$set_inputs("rep_quarto-file_type" = ".qmd")
+      app$click("rep_quarto-download")
+      app$wait_for_value(input = "rep_quarto-complete")
+      sess_file <- app$get_download("rep_quarto-dl_report")
       app$stop()
 
       expect_false(is.null(sess_file))

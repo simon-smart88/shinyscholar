@@ -1,12 +1,12 @@
-```{asis, echo = {{select_async_knit}}, eval = {{select_async_knit}}, include = {{select_async_knit}}}
 Loads the raster image for the area selected on the map
+
+```{r}
+poly <- {{select_query_poly}}
+raster <- select_query(poly, {{select_query_date}})
 ```
 
-```{r, echo = {{select_async_knit}}, include = {{select_async_knit}}}
-poly <- {{select_async_poly}}
-token <- {{select_async_token}}
-raster <- select_async(poly, {{select_async_date}}, token)$raster
-raster_name <- {{select_async_name}}
+```{r}
+raster_name <- {{select_query_name}}
 
 raster_extent <- as.vector(terra::ext(raster))
 map_pal <- RColorBrewer::brewer.pal(9, "Greens")
@@ -16,8 +16,9 @@ color_bins <- colorBin(custom_greens, domain = terra::values(raster), bins = 10,
 leaflet() |>
   addProviderTiles("Esri.WorldTopoMap") |>
   addRasterImage(raster, colors = color_bins, group = raster_name) |>
-  addTiles(urlTemplate = "", attribution = "MODIS data via LAADS DAAC") |>
+  addTiles(urlTemplate = "", attribution = "MODIS data via ORNL DAAC") |>
   fitBounds(lng1 = raster_extent[[1]], lng2 = raster_extent[[2]], lat1 = raster_extent[[3]], lat2 = raster_extent[[4]]) |>
   addLegend(position = "bottomright", pal = color_bins, values = terra::values(raster),
             group = raster_name, title = raster_name, layer = raster_name)
+
 ```

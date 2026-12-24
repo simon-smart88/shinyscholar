@@ -1,12 +1,27 @@
 if (suggests){
 
-  test_that("{shinytest2} recording: e2e_plot_semi", {
+  test_that("{testServer}: plot_semi module updates once it has been run", {
+    common <- test_common()
+    shiny::testServer(module_server("plot_semi"), args = list(common = common), {
+      # error when no raster loaded
+      session$setInputs(bins = "20", pal = "Greens", run = 1)
+      expect_true(grepl("Please load a raster file", common$logger()))
 
-    skip_if(is_fedora())
-    skip_on_cran()
+      common$raster <- raster
+      common$meta$select_user$name <- "bio"
 
-    rerun_test("plot_semi_test", list(raster_path = raster_path, save_path = save_path))
-    common <- readRDS(save_path)
-    expect_is(common$histogram_semi, "function")
+      # changing inputs does nothing until the button has been clicked
+      session$setInputs(bins = "50")
+      expect_null(common$histogram_semi)
+
+      session$setInputs(run = 2)
+      expect_is(common$histogram_semi, "function")
+      expect_equal(common$meta$plot_semi$bins, 50)
+
+      # after which changing inputs reruns the module
+      session$setInputs(pal = "Blues")
+      expect_equal(common$meta$plot_semi$pal, "Blues")
+      expect_is(output$hist, "list")
+    })
   })
 }

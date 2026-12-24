@@ -181,7 +181,7 @@ if (suggests){
         "long_module" = c("test"),
         "map" = c(FALSE),
         "result" = c(TRUE),
-        "rmd" = c(TRUE),
+        "qmd" = c(TRUE),
         "save" = c(TRUE),
         "download" = c(TRUE),
         "async" = c(FALSE))

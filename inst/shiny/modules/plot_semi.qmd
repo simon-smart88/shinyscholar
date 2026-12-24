@@ -1,0 +1,6 @@
+Plots the data as a histogram
+
+```{r}
+histogram <- plot_hist(raster, {{plot_semi_bins}}, {{plot_semi_pal}}, {{plot_semi_name}})
+histogram()
+```

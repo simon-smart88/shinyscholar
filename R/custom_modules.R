@@ -35,18 +35,24 @@ register_module <- function(config_file) {
 #' @param map logical. Whether or not the module should support modifying the map.
 #' @param result logical. Whether or not the module should support showing information in
 #' the Result tab.
-#' @param rmd logical. Whether or not the module should add Rmd code to the Session Code
-#' download.
+#' @param qmd logical. Whether or not the module should add Quarto code to the
+#' reproducible report.
 #' @param save logical. Whether or not the module has some custom data to save when the
 #' user saves the current session.
 #' @param download logical. Whether or not the module should add code to handle downloading
 #' a file.
 #' @param async logical. Whether or not the module will operate asynchronously.
 #' @param init logical. Whether or not the function is being used inside of the init function
+#' @param rmd Deprecated. Use `qmd` instead.
 #' @returns No return value, called for side effects
 #' @seealso \code{\link[shinyscholar]{register_module}}
 #' @export
-create_module <- function(id, dir, map = FALSE, result = FALSE, rmd = FALSE, save = FALSE, download = FALSE, async = FALSE, init = FALSE) {
+create_module <- function(id, dir, map = FALSE, result = FALSE, qmd = FALSE, save = FALSE, download = FALSE, async = FALSE, init = FALSE, rmd = NULL) {
+  if (!is.null(rmd)){
+    warning("As of v0.5.0 the rmd argument has been renamed to qmd", call. = FALSE)
+    qmd <- rmd
+  }
+
   if (!grepl("^[A-Za-z0-9_]+$", id)) {
     stop("The id can only contain English characters, digits, and underscores",
          call. = FALSE)
@@ -75,8 +81,8 @@ create_module <- function(id, dir, map = FALSE, result = FALSE, rmd = FALSE, sav
 
     global_lines <- readLines(file.path(dir, "inst", "shiny", "global.R"))
     component_line <- global_lines[grep("COMPONENTS <- *", global_lines)]
-    existing_components <- regmatches(component_line, gregexpr('"[^"]*"', component_line))[[1]]
-    existing_components <- gsub('"', '', existing_components)
+    # component names are the names of the COMPONENTS vector
+    existing_components <- regmatches(component_line, gregexpr("[A-Za-z0-9_]+(?=\\s*=)", component_line, perl = TRUE))[[1]]
 
     if (component %in% existing_components){
       last_module_line <- glue::glue("*modules/{component}*")
@@ -93,13 +99,9 @@ create_module <- function(id, dir, map = FALSE, result = FALSE, rmd = FALSE, sav
   file.copy(system.file("module_skeleton", "skeleton.md", package = "shinyscholar"),
             file.path(module_dir, glue::glue("{id}.md")), overwrite = TRUE)
 
-  if (rmd) {
-    file.copy(system.file("module_skeleton", "skeleton.Rmd", package = "shinyscholar"),
-              file.path(module_dir, glue::glue("{id}.Rmd")), overwrite = TRUE)
-    # add the module ID
-    rmd_file <- readLines(file.path(module_dir, glue::glue("{id}.Rmd")))
-    rmd_file <- gsub("moduleID_knit", glue::glue("{id}_knit"), rmd_file)
-    writeLines(rmd_file, file.path(module_dir, glue::glue("{id}.Rmd")))
+  if (qmd) {
+    file.copy(system.file("module_skeleton", "skeleton.qmd", package = "shinyscholar"),
+              file.path(module_dir, glue::glue("{id}.qmd")), overwrite = TRUE)
   }
 
   # create the main module file with the custom options
@@ -113,7 +115,7 @@ create_module <- function(id, dir, map = FALSE, result = FALSE, rmd = FALSE, sav
                      list(id = id,
                           map = map,
                           result = result,
-                          rmd = rmd,
+                          qmd = qmd,
                           save = save,
                           download = download))
   module_lines <- tidy_purl(module_params)
@@ -140,11 +142,23 @@ create_module <- function(id, dir, map = FALSE, result = FALSE, rmd = FALSE, sav
     list(app_library = app_library,
          component = sub("_.*", "", id),
          module = id,
-         common_object = common_object)
+         common_object = common_object,
+         async = async)
   )
 
   test_lines <- tidy_purl(test_params)
   writeLines(test_lines, file.path(dir, "tests", "testthat", paste0("test-", id, ".R")))
+
+  # create the helpers used by the tests if they don't exist e.g. in apps
+  # created with older versions
+  helper_path <- file.path(dir, "tests", "testthat", "helper_module_server.R")
+  if (!file.exists(helper_path)){
+    helper_params <- c(
+      file = system.file("app_skeleton", "helper_module_server.Rmd", package = "shinyscholar"),
+      list(app_library = app_library)
+    )
+    writeLines(tidy_purl(helper_params), helper_path)
+  }
 
   if (!init){
     # add map to async apps that contain a map

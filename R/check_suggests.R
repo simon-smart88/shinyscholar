@@ -21,7 +21,9 @@ check_suggests <- function(testing = FALSE, example = FALSE){
     suggests <- c(suggests, "phantompackage")
   }
 
-  check <- any(!sapply(suggests, requireNamespace, quietly = TRUE))
+  # check the packages are installed without loading them, as loading all the
+  # packages is slow
+  check <- any(!vapply(suggests, function(pkg) nzchar(system.file(package = pkg)), logical(1)))
 
   if (example){
     return(!check)

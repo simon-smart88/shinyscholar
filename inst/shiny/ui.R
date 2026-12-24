@@ -84,7 +84,7 @@ tagList(
         ),
         nav_panel(
           'Results',
-          lapply(COMPONENTS, function(component) {
+          lapply(names(COMPONENTS), function(component) {
             conditionalPanel(
               glue::glue("input.tabs == '{component}'"),
               insert_modules_results(component)
@@ -118,8 +118,8 @@ tagList(
       flex_wrap(includeMarkdown("modules/rep_renv.md"))
     ),
     conditionalPanel(
-      "input.tabs == 'rep' & input.repSel == 'rep_markdown'",
-      flex_wrap(includeMarkdown("modules/rep_markdown.md"))
+      "input.tabs == 'rep' & input.repSel == 'rep_quarto'",
+      flex_wrap(includeMarkdown("modules/rep_quarto.md"))
     ),
     conditionalPanel(
       "input.tabs == 'rep' & input.repSel == 'rep_refPackages'",

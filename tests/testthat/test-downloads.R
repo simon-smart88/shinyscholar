@@ -1,7 +1,7 @@
 if (suggests){
   test_that("{shinytest2} recording: e2e_markdown", {
 
-    skip_if(Sys.which("pandoc") == "")
+    skip_if_not(quarto::quarto_available())
     skip_if(is_fedora())
     skip_on_cran()
 
@@ -15,18 +15,31 @@ if (suggests){
     app$set_inputs(plotSel = "plot_scatter")
     app$click("plot_scatter-run")
     app$set_inputs(tabs = "rep")
-    app$set_inputs(repSel = "rep_markdown")
-    sess_file <- app$get_download("rep_markdown-download")
+    app$set_inputs(repSel = "rep_quarto")
+    app$set_inputs("rep_quarto-file_type" = ".qmd")
+    app$click("rep_quarto-download")
+    app$wait_for_value(input = "rep_quarto-complete")
+    sess_file <- app$get_download("rep_quarto-dl_report")
     expect_false(is.null(sess_file))
     lines <- readLines(sess_file)
     chunks <- sum(grepl("```\\{r", lines))
-    expect_equal(chunks, 3)
+    expect_equal(chunks, 4)
     target_line <- grep("raster_directory <- ", lines)
     lines[target_line] <- paste0('raster_directory <- "',gsub("bio05.tif","",raster_path),'"')
     writeLines(lines,sess_file)
-    rmarkdown::render(sess_file)
-    html_file <- gsub("Rmd", "html", sess_file)
+    quarto::quarto_render(sess_file, quiet = TRUE)
+    html_file <- sub("\\.qmd$", ".html", sess_file)
     expect_gt(file.info(html_file)$size, 100000)
+
+    # html report with outputs, rendered asynchronously using the cached raster
+    app$set_inputs("rep_quarto-file_type" = ".html")
+    app$set_inputs("rep_quarto-render" = TRUE)
+    previous <- app$get_value(input = "rep_quarto-complete")
+    app$click("rep_quarto-download")
+    app$wait_for_value(input = "rep_quarto-complete", ignore = list(previous), timeout = 120000)
+    html_file <- app$get_download("rep_quarto-dl_report")
+    html <- paste(readLines(html_file, warn = FALSE), collapse = "\n")
+    expect_match(html, "cell-output")
     app$stop()
     })
 

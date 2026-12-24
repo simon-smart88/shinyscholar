@@ -1,15 +1,24 @@
 ```{r renv.ignore = TRUE}
 test_that("Check {{module}} function works as expected", {
   result <- {{module}}()
+```
+```{r renv.ignore = TRUE, purl = {{!async}}}
   expect_true(is.null(result))
+```
+```{r renv.ignore = TRUE, purl = {{async}}}
+  expect_is(result, "list")
+```
+```{r renv.ignore = TRUE}
 })
 
-test_that("{shinytest2} recording: e2e_{{module}}", {
-  app <- shinytest2::AppDriver$new(app_dir = system.file("shiny", package = "{{app_library}}"), name = "e2e_{{module}}")
-  app$set_inputs(tabs = "{{component}}")
-  app$set_inputs({{component}}Sel = "{{module}}")
-  app$click("{{module}}-run")
-  common <- app$get_value(export = "common")
-  expect_true(is.null(common${{common_object}}))
+```
+```{r renv.ignore = TRUE}
+test_that("{testServer}: {{module}} module works as expected", {
+  common <- test_common()
+  shiny::testServer(module_server("{{module}}"), args = list(common = common), {
+    session$setInputs(run = 1)
+    expect_equal(gargoyle::watch("{{module}}"), 1)
+    expect_true(is.null(common${{common_object}}))
+  })
 })
 ```

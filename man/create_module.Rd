@@ -9,11 +9,12 @@ create_module(
   dir,
   map = FALSE,
   result = FALSE,
-  rmd = FALSE,
+  qmd = FALSE,
   save = FALSE,
   download = FALSE,
   async = FALSE,
-  init = FALSE
+  init = FALSE,
+  rmd = NULL
 )
 }
 \arguments{
@@ -26,8 +27,8 @@ create_module(
 \item{result}{logical. Whether or not the module should support showing information in
 the Result tab.}
 
-\item{rmd}{logical. Whether or not the module should add Rmd code to the Session Code
-download.}
+\item{qmd}{logical. Whether or not the module should add Quarto code to the
+reproducible report.}
 
 \item{save}{logical. Whether or not the module has some custom data to save when the
 user saves the current session.}
@@ -38,6 +39,8 @@ a file.}
 \item{async}{logical. Whether or not the module will operate asynchronously.}
 
 \item{init}{logical. Whether or not the function is being used inside of the init function}
+
+\item{rmd}{Deprecated. Use \code{qmd} instead.}
 }
 \value{
 No return value, called for side effects

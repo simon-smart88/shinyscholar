@@ -68,10 +68,9 @@ select_user_module_map <- function(map, common) {
       addLayersControl(overlayGroups = raster_name, options = layersControlOptions(collapsed = FALSE))
 }
 
-select_user_module_rmd <- function(common) {
-  # Variables used in the module's Rmd code
+select_user_module_qmd <- function(common) {
+  # Variables used in the module's qmd code
   list(
-    select_user_knit = !is.null(common$meta$select_user$used),
     select_user_path = common$meta$select_user$path,
     select_user_name = common$meta$select_user$name
   )

@@ -21,7 +21,3 @@ rep_renv_module_server <- function(id, common, parent_session, map) {
 
 })
 }
-
-rep_renv_module_rmd <- function(common) {
-  list(rep_renv_knit = !is.null(common$meta$rep_renv$used))
-}

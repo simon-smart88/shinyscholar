@@ -17,9 +17,10 @@ SAVE_SESSION_SIZE_MB_WARNING <- 100
 
 source("ui_helpers.R")
 
-# The components that have modules. These names must match the values of the
-# tabs of the components in the UI.
-COMPONENTS <- c("select", "plot", "rep", "template")
+# The components that have modules. The names must match the values of the
+# tabs of the components in the UI and the values are used as headings in the
+# reproducible report.
+COMPONENTS <- c(select = "Select data", plot = "Plot data", rep = "Reproduce", template = "Template")
 
 # Information about modules that various parts of the app need access to
 COMPONENT_MODULES <- list()
@@ -33,7 +34,7 @@ base_module_configs <- c(
   "modules/plot_scatter.yml",
   "modules/plot_auto.yml",
   "modules/plot_semi.yml",
-  "modules/rep_markdown.yml",
+  "modules/rep_quarto.yml",
   "modules/rep_renv.yml",
   "modules/rep_refPackages.yml",
   "modules/template_create.yml"
@@ -68,9 +69,9 @@ for (module_config_file in all_module_configs) {
          call. = FALSE)
   }
 
-  if (!module_config$component %in% COMPONENTS) {
+  if (!module_config$component %in% names(COMPONENTS)) {
     stop(glue("Module {id}: Invalid component `{module_config$component}` ",
-              "(options are: {paste(COMPONENTS, collapse = ", ")})"), call. = FALSE)
+              "(options are: {paste(names(COMPONENTS), collapse = ", ")})"), call. = FALSE)
   }
 
   module_config$instructions <- suppressWarnings(
@@ -80,11 +81,11 @@ for (module_config_file in all_module_configs) {
     stop(glue("Module {id}: Instructions file `{module_config$instructions}` was expected but not found"), call. = FALSE)
   }
 
-  rmd_file <- suppressWarnings(
-    normalizePath(file.path(config_dir, glue("{id}.Rmd")))
+  qmd_file <- suppressWarnings(
+    normalizePath(file.path(config_dir, glue("{id}.qmd")))
   )
-  if (file.exists(rmd_file)) {
-    module_config$rmd_file <- rmd_file
+  if (file.exists(qmd_file)) {
+    module_config$qmd_file <- qmd_file
   }
 
   module_config$file <- suppressWarnings(
@@ -120,10 +121,13 @@ for (module_config_file in all_module_configs) {
   if (exists(map_function, envir = temp_env) && is.function(get(map_function, envir = temp_env))) {
     module_config$map_function <- map_function
   }
-  rmd_function <- glue("{id}_module_rmd")
-  if (exists(rmd_function, envir = temp_env) && is.function(get(rmd_function, envir = temp_env))) {
-    module_config$rmd_function <- rmd_function
+  qmd_function <- glue("{id}_module_qmd")
+  if (exists(qmd_function, envir = temp_env) && is.function(get(qmd_function, envir = temp_env))) {
+    module_config$qmd_function <- qmd_function
   }
+
+  # Save the component name used as a heading in the report
+  module_config$long_component <- COMPONENTS[[module_config$component]]
 
   # Save the module information
   COMPONENT_MODULES[[module_config$component]][[id]] <- module_config

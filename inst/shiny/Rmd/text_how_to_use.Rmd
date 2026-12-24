@@ -28,7 +28,7 @@ Users can stop an analysis and restart it later, by saving the workflow progress
 
 Additionally, *shinyscholar* allows the user to download their results. After each step of analysis (i.e. after running each module), the results for that particular step may be downloaded from the control panel of the module.
 
-A great quality of *shinyscholar* and apps made with it is reproducibility. To download the session code use the **Reproduce** component. This includes the option of an R Markdown file that can be opened and rerun in R. 
+A great quality of *shinyscholar* and apps made with it is reproducibility. To download the session code use the **Reproduce** component. This includes the option of a Quarto file that can be opened and rerun in R. 
 
 #### **Stopping when running locally** 
 Closing the browser window will terminate the analysis, but R will remain running. To close shinyscholar and stop functions running in R, use the power button in the top right corner in the navigation bar.

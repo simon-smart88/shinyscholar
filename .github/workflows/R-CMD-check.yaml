@@ -49,5 +49,6 @@ jobs:
         with:
           extra-packages: rcmdcheck, any::XML
           pak-version: devel # See https://github.com/r-lib/actions/issues/559
+          install-quarto: true
 
       - uses: r-lib/actions/check-r-package@v2

@@ -13,6 +13,7 @@ create_template(
   include_map = TRUE,
   include_table = TRUE,
   include_code = TRUE,
+  cached_objects = c(),
   install = FALSE,
   logger = NULL
 )
@@ -37,7 +38,8 @@ to be included and with the following column names:
 \item \code{long_module} character. Full module name displayed to the user, formatted appropriately
 \item \code{map} logical. Whether or not the module interacts with the map
 \item \code{result} logical. Whether or not the module produces results
-\item \code{rmd} logical. Whether or not the module is included in the markdown
+\item \code{qmd} logical. Whether or not the module is included in the reproducible
+report. Previously called \code{rmd}, which is still accepted with a warning
 \item \code{save} logical. Whether or not the input values of the module should be saved
 \item \code{download} logical. Whether or not the module should include a downloadHandler
 \item \code{async} logical. Whether or not the module will run asynchronously
@@ -51,6 +53,13 @@ to be included and with the following column names:
 
 \item{include_code}{logical. Whether to include a tab for viewing module
 code. Default \code{TRUE}}
+
+\item{cached_objects}{character vector. Names of objects in \code{common_objects}
+that are reused when the HTML report is rendered with outputs, instead of
+being recreated by running the code that created them. Useful for data
+uploaded by the user or objects that are slow to create. Default \code{c()}.
+Objects can be added later by editing \code{cached_objects} in
+\code{inst/shiny/modules/rep_quarto.R}.}
 
 \item{install}{logical. Whether to install the package. Default \code{FALSE}}
 
@@ -77,7 +86,7 @@ modules <- data.frame(
 "Plot the data as a histogram", "Plot the data as a scatterplot"),
 "map" = c(TRUE, TRUE, FALSE, FALSE),
 "result" = c(FALSE, FALSE, TRUE, TRUE),
-"rmd" = c(TRUE, TRUE, TRUE, TRUE),
+"qmd" = c(TRUE, TRUE, TRUE, TRUE),
 "save" = c(TRUE, TRUE, TRUE, TRUE),
 "download" = c(FALSE, FALSE, TRUE, TRUE),
 "async" = c(TRUE, FALSE, FALSE, FALSE))
