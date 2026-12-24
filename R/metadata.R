@@ -89,18 +89,7 @@ metadata <- function(folder_path, module = NULL){
     lines <- readLines(file.path(module_path, target))
 
     # extract lines creating input$ values while excluding any updateinput or setInputValue lines
-    input_objects <- lines[c(grep("^(?!.*(update|setInputValue)).*Input", lines, perl = TRUE))]
-    radio_objects <- lines[c(grep("^(?!.*update).*radioButtons", lines, perl = TRUE))]
-    switch_objects <- lines[c(grep("^(?!.*update).*materialSwitch", lines, perl = TRUE))]
-
-    # assemble all objects and add their type to use to split the line in the next step
-    objects <- matrix(c(input_objects,
-                        radio_objects,
-                        switch_objects,
-                        rep("Input", length(input_objects)),
-                        rep("radioButtons", length(radio_objects)),
-                        rep("materialSwitch", length(switch_objects))),
-                      ncol = 2)
+    objects <- extract_input_objects(lines, exclude_file_input = FALSE)
 
     meta_start <- grep("*# METADATA ####*", lines)
     qmd_func_start <- grep("*module_qmd <- function(common)*", lines)
@@ -133,18 +122,15 @@ metadata <- function(folder_path, module = NULL){
         split_string <- strsplit(objects[row,1], objects[row,2])[[1]]
         input_id <- strsplit(split_string[2], "\"")[[1]][2]
         if (is.na(input_id)){
-          input_id <- strsplit(split_string[2], "'")[[1]][2]
-        }
-        if (is.na(input_id)){
-          warning(glue::glue("No inputId could could be found for {objects[row,1]}) in {module_name} - make sure it is on the same line"))
+          warning(glue::glue("No inputId could could be found for {obj$raw_line} in {module_name}"))
           next
         }
-        input_type <- trimws(split_string[1])
+        input_type <- obj$input_type
 
         # wrap numeric values and use $name column of fileInputs
-        if ((objects[row,2] == "Input") && (input_type %in% c("numeric", "slider"))){
+        if ((obj$object_type == "Input") && (input_type %in% c("numeric", "slider"))){
           server_line <- glue::glue("common$meta${module_name}${input_id} <- as.numeric(input${input_id})")
-        } else if ((objects[row,2] == "Input") && (input_type == "file")){
+        } else if ((obj$object_type == "Input") && (input_type == "file")){
           server_line <- glue::glue("common$meta${module_name}${input_id} <- input${input_id}$name")
         } else {
           server_line <- glue::glue("common$meta${module_name}${input_id} <- input${input_id}")

@@ -25,9 +25,9 @@ test_that("Check metadata function returns errors as expected", {
   expect_warning(metadata(td), "No # METADATA #### line could be located in test_test")
 
   insert_line <- grep("textInput\\(inputId", original)
-  lines <- append(original, c('textInput(', 'ns("invalid"), "Text")'), insert_line)
+  lines <- append(original, 'textInput(ns(invalid), "Text")', insert_line)
   writeLines(lines, file.path(module_path, "test_test.R"))
-  expect_warning(save_and_load(td), "No inputId could could be found for textInput")
+  expect_warning(metadata(td), "No inputId could could be found for textInput")
 
   metadata_line <- grep("*# METADATA ####*", original)
   lines <- append(original, "common$meta$test <- input$test", metadata_line)
@@ -87,6 +87,51 @@ test_that("Check metadata function adds lines as expected", {
   expect_true(any(grepl('*\\{\\{test_test_text\\}\\}*', rmd_out)))
   expect_true(any(grepl('*\\{\\{test_test_single_quote\\}\\}*', rmd_out)))
   expect_true(any(grepl("*\\{\\{test_test_switch\\}\\}*", rmd_out)))
+})
+
+test_that("Check metadata function detects inputIds across multiple lines", {
+  test_files <- list.files(system.file("extdata", package = "shinyscholar"), pattern = "test_test*", full.names = TRUE)
+  td <- tempfile()
+  dir.create(td, recursive = TRUE)
+  module_path <- file.path(td, "inst", "shiny", "modules")
+  dir.create(module_path, recursive = TRUE, showWarnings = FALSE)
+  file.copy(test_files, module_path, overwrite = TRUE)
+
+  original <- readLines(file.path(module_path, "test_test.R"))
+  insert_line <- grep("textInput\\(inputId", original)
+  multiline_inputs <- c(
+    "    radioButtons(",
+    '      inputId = ns("ml_radio")',
+    "    ),",
+    "    textInput(",
+    '      ns("ml_text"),',
+    '      "Text"',
+    "    ),",
+    "    selectInput(",
+    '      label = "Select",',
+    '      inputId = ns("ml_select"),',
+    '      choices = c("A", "B")',
+    "    ),",
+    "    shinyWidgets::materialSwitch(",
+    "      inputId = ns(",
+    "        'ml_switch'",
+    "      ),",
+    '      label = "Switch",',
+    "      value = TRUE",
+    "    ),"
+  )
+  writeLines(append(original, multiline_inputs, insert_line), file.path(module_path, "test_test.R"))
+
+  shinyscholar::metadata(td)
+
+  r_out <- readLines(file.path(module_path, "test_test.R"))
+  rmd_out <- readLines(file.path(module_path, "test_test.Rmd"))
+
+  for (id in c("ml_radio", "ml_text", "ml_select", "ml_switch")) {
+    expect_true(any(grepl(paste0("common\\$meta\\$test_test\\$", id, " <- input\\$", id), r_out)))
+    expect_true(any(grepl(paste0("test_test_", id, " = common\\$meta\\$test_test\\$", id), r_out)))
+    expect_true(any(grepl(paste0("\\{\\{test_test_", id, "\\}\\}"), rmd_out)))
+  }
 })
 
 if (suggests){

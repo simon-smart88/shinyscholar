@@ -79,41 +79,26 @@ save_and_load <- function(folder_path, module = NULL){
     lines <- readLines(file.path(module_path, target))
 
     # extract lines creating input$ values while excluding any updateinput, fileInput or setInputValue lines
-    input_objects <- lines[c(grep("^(?!.*(update|fileInput|setInputValue)).*Input", lines, perl = TRUE))]
-    radio_objects <- lines[c(grep("^(?!.*update).*radioButtons", lines, perl = TRUE))]
-    switch_objects <- lines[c(grep("^(?!.*update).*materialSwitch", lines, perl = TRUE))]
-
-    # assemble all objects and add their type to use to split the line in the next step
-    objects <- matrix(c(input_objects,
-                        radio_objects,
-                        switch_objects,
-                        rep("Input", length(input_objects)),
-                        rep("radioButtons", length(radio_objects)),
-                        rep("materialSwitch", length(switch_objects))),
-                      ncol = 2)
+    objects <- extract_input_objects(lines, exclude_file_input = TRUE)
 
     check_for_save <- grep("*save = function()*", lines)
 
-    if ((nrow(objects) >= 1) && (length(check_for_save) == 1)){
+    if ((length(objects) >= 1) && (length(check_for_save) == 1)){
 
       to_save <- list()
       to_load <- list()
 
       # loop through the objects and create save and load lines for each
-      for (row in 1:nrow(objects)){
-        split_string <- strsplit(objects[row,1], objects[row,2])[[1]]
-        input_id <- strsplit(split_string[2], "\"")[[1]][2]
+      for (obj in objects){
+        input_id <- obj$input_id
         if (is.na(input_id)){
-          input_id <- strsplit(split_string[2], "'")[[1]][2]
-        }
-        if (is.na(input_id)){
-          warning(glue::glue("No inputId could could be found for {objects[row,1]}) in {module_name} - make sure it is on the same line"))
+          warning(glue::glue("No inputId could could be found for {obj$raw_line} in {module_name}"))
           next
         }
         save_line <- glue::glue("{input_id} = input${input_id}")
-        input_type <- firstup(trimws(split_string[1]))
+        input_type <- firstup(obj$input_type)
 
-        if (objects[row,2] == "Input"){
+        if (obj$object_type == "Input"){
           if (input_type %in% c("Checkbox", "Date", "Numeric", "Slider", "Text")){
             update_function <- glue::glue("update{input_type}Input")
             update_parameter <- "value"
@@ -130,16 +115,16 @@ save_and_load <- function(folder_path, module = NULL){
             next
           }
         }
-        if (objects[row,2] == "radioButtons"){
+        if (obj$object_type == "radioButtons"){
           update_function <- "updateRadioButtons"
           update_parameter <- "selected"
         }
-        if (objects[row,2] == "materialSwitch"){
+        if (obj$object_type == "materialSwitch"){
           update_function <- "shinyWidgets::updateMaterialSwitch"
           update_parameter <- "value"
         }
 
-        if ((objects[row,2] == "Input") && (input_type == "DateRange")){
+        if ((obj$object_type == "Input") && (input_type == "DateRange")){
           load_line <- glue::glue("updateDateRangeInput(session, \"{input_id}\", start = state${input_id}[1], end = state${input_id}[2])")
         } else {
           load_line <- glue::glue("{update_function}(session, \"{input_id}\", {update_parameter} = state${input_id})")
