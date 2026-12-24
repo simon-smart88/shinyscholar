@@ -163,6 +163,31 @@ test_that("Check save_and_load function detects inputIds across multiple lines",
   expect_true(any(grepl('shinyWidgets::updateMaterialSwitch\\(session, "ml_switch", value = state\\$ml_switch\\)', r_out)))
 })
 
+test_that("Check save_and_load function keeps manually added lines", {
+  test_files <- list.files(system.file("extdata", package = "shinyscholar"), pattern = "test_test*", full.names = TRUE)
+  td <- tempfile()
+  dir.create(td, recursive = TRUE)
+  module_path <- file.path(td, "inst", "shiny", "modules")
+  dir.create(module_path, recursive = TRUE)
+  file.copy(test_files, module_path)
+  temp_file <- file.path(module_path, "test_test.R")
+
+  save_and_load(td)
+
+  # braces do not end the functions and only the template comments are removed
+  lines <- readLines(temp_file)
+  lines <- append(lines, c("      x = if (TRUE) {", "        1", "      },"),
+                  grep("### Manual save start", lines))
+  lines <- append(lines, c("      # Load y", "      if (TRUE) {", "        y <- 1", "      }"),
+                  grep("### Manual load start", lines))
+  lines <- append(lines, "      z <- readRDS(path) # Load z", grep("# METADATA ####", lines))
+  writeLines(lines, temp_file)
+
+  save_and_load(td)
+
+  expect_equal(readLines(temp_file), lines)
+})
+
 if (suggests){
   test_that("Check that lines added by save_and_load are functional", {
 
