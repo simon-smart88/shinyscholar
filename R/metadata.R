@@ -110,7 +110,7 @@ metadata <- function(folder_path, module = NULL){
       next
     }
 
-    if ((length(objects) >= 1) && (length(meta_start == 1)) && (length(qmd_func_start == 1)) && (length(check_for_existing) == 0)){
+    if ((length(meta_start == 1)) && (length(qmd_func_start == 1)) && (length(check_for_existing) == 0)){
       to_server <- list()
       to_qmd_func <- list()
       to_qmd_file <- list()
@@ -160,7 +160,9 @@ metadata <- function(folder_path, module = NULL){
     qmd_func_start <- grep("*module_qmd <- function(common)*", lines) #update after insert
     lines[qmd_func_start] <- glue::glue("{module_name}_module_qmd <- function(common){{ list(")
     lines <- append(lines, qmd_func_lines, qmd_func_start)
-    qmd_lines <- append(qmd_lines, qmd_file_lines, qmd_file_start)
+    if (length(to_qmd_file) > 0){
+      qmd_lines <- append(qmd_lines, qmd_file_lines, qmd_file_start)
+    }
 
     writeLines(lines, file.path(module_path, target))
     writeLines(qmd_lines, file.path(module_path, qmd_file))

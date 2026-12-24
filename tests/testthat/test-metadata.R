@@ -89,6 +89,41 @@ test_that("Check metadata function adds lines as expected", {
   expect_true(any(grepl("*\\{\\{test_test_switch\\}\\}*", rmd_out)))
 })
 
+test_that("Check metadata function marks modules without inputs as used", {
+  test_files <- list.files(system.file("extdata", package = "shinyscholar"), pattern = "test_test*", full.names = TRUE)
+  td <- tempfile()
+  dir.create(td, recursive = TRUE)
+  module_path <- file.path(td, "inst", "shiny", "modules")
+  dir.create(module_path, recursive = TRUE)
+  file.copy(test_files, module_path)
+
+  # these are processed before and after test_test, which has inputs
+  no_inputs <- c("aaa_test", "zzz_test")
+  qmd_lines <- c("```{r}", "#| echo: false", "```")
+  for (module in no_inputs){
+    writeLines(c("module_server <- function(id, common) {",
+                 "  # METADATA ####",
+                 "}",
+                 paste0(module, "_module_qmd <- function(common) {"),
+                 "}"),
+               file.path(module_path, paste0(module, ".R")))
+    writeLines(qmd_lines, file.path(module_path, paste0(module, ".qmd")))
+  }
+
+  shinyscholar::metadata(td)
+
+  for (module in no_inputs){
+    module_file <- file.path(module_path, paste0(module, ".R"))
+    meta_lines <- grep("common$meta", readLines(module_file), fixed = TRUE, value = TRUE)
+    expect_equal(trimws(meta_lines), paste0("common$meta$", module, "$used <- TRUE"))
+
+    env <- new.env()
+    source(module_file, local = env)
+    expect_equal(env[[paste0(module, "_module_qmd")]](NULL), list())
+    expect_equal(readLines(file.path(module_path, paste0(module, ".qmd"))), qmd_lines)
+  }
+})
+
 test_that("Check metadata function detects inputIds across multiple lines", {
   test_files <- list.files(system.file("extdata", package = "shinyscholar"), pattern = "test_test*", full.names = TRUE)
   td <- tempfile()
