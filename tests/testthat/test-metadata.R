@@ -134,6 +134,31 @@ test_that("Check metadata function detects inputIds across multiple lines", {
   }
 })
 
+test_that("Check metadata function handles module names containing core_, rep_ and R", {
+  test_files <- list.files(system.file("extdata", package = "shinyscholar"), pattern = "test_test*", full.names = TRUE)
+  td <- tempfile()
+  dir.create(td, recursive = TRUE)
+  module_path <- file.path(td, "inst", "shiny", "modules")
+  dir.create(module_path, recursive = TRUE)
+
+  edited <- c("prep_test", "score_test", "test_ROC")
+  excluded <- c("core_test", "rep_test")
+  for (module in c(edited, excluded)){
+    file.copy(test_files, file.path(module_path, sub("test_test", module, basename(test_files))))
+  }
+
+  shinyscholar::metadata(td)
+
+  for (module in edited){
+    r_out <- readLines(file.path(module_path, paste0(module, ".R")))
+    expect_true(any(grepl(paste0("common$meta$", module, "$used <- TRUE"), r_out, fixed = TRUE)))
+    expect_true(any(grepl(paste0(module, "_module_qmd <- function(common)"), r_out, fixed = TRUE)))
+  }
+  for (module in excluded){
+    expect_false(any(grepl("common$meta", readLines(file.path(module_path, paste0(module, ".R"))), fixed = TRUE)))
+  }
+})
+
 if (suggests){
   test_that("Check that lines added by metadata are functional", {
 

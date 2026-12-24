@@ -257,6 +257,24 @@ test_that("Check create template function works with false settings", {
   })
 })
 
+test_that("Check only core modules are loaded as core modules in a new app", {
+  directory <- tempfile()
+  dir.create(directory)
+  modules$map <- FALSE
+  modules$module[3] <- "score"
+  create_template(path = directory, name = "shinydemo",
+                  common_objects = common_objects, modules = modules,
+                  author = "Simon E. H. Smart", include_map = FALSE,
+                  include_code = FALSE, install = FALSE)
+
+  # the new app is not installed so look up its files in the directory
+  shiny_path <- file.path(directory, "shinydemo", "inst", "shiny")
+  env <- new.env()
+  env$system.file <- function(..., package) file.path(directory, package, "inst", ...)
+  eval(parse(text = grep("^core_modules <-", readLines(file.path(shiny_path, "global.R")), value = TRUE)), env)
+  expect_equal(basename(env$core_modules), c("core_intro.R", "core_load.R", "core_save.R"))
+})
+
 test_that("Check create template includes analytics", {
 
   withr::local_envvar(
