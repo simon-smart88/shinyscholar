@@ -157,7 +157,9 @@ save_and_load <- function(folder_path, module = NULL){
       insert_save_line <- grep("*save = function()*", lines)
       lines[insert_save_line] <- "    save = function() {list("
       curly_lines <- grep("*},", lines)
-      end_save_line <- min(curly_lines[curly_lines > insert_save_line])
+      # manually added lines may contain braces so search after them
+      manual_save_end <- grep("### Manual save end", lines)
+      end_save_line <- min(curly_lines[curly_lines > max(insert_save_line, manual_save_end)])
       if ((end_save_line - insert_save_line) > 1){
         existing_save_lines <- seq(insert_save_line + 1, end_save_line - 1, 1)
         lines <- lines[-existing_save_lines]
@@ -169,7 +171,8 @@ save_and_load <- function(folder_path, module = NULL){
 
       insert_load_line <- grep("*load = function(state)*", lines)
       curly_lines <- grep("*}", lines)
-      end_load_line <- min(curly_lines[curly_lines > insert_load_line])
+      manual_load_end <- grep("### Manual load end", lines)
+      end_load_line <- min(curly_lines[curly_lines > max(insert_load_line, manual_load_end)])
       if ((end_load_line - insert_load_line) > 1){
         existing_load_lines <- seq(insert_load_line + 1, end_load_line - 1, 1)
         lines <- lines[-existing_load_lines]
@@ -180,11 +183,11 @@ save_and_load <- function(folder_path, module = NULL){
       lines <- append(lines, load_lines, insert_load_line)
 
       # tidy up any template comments
-      load_comment <- grep("*# Load*", lines)
+      load_comment <- grep("^\\s*# Load\\s*$", lines)
       if ((length(load_comment)) != 0){
         lines <- lines[-load_comment]
       }
-      save_comment <- grep("*# Save any values*", lines)
+      save_comment <- grep("^\\s*# Save any values", lines)
       if ((length(save_comment)) != 0){
         lines <- lines[-save_comment]
       }
