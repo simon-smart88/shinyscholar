@@ -70,7 +70,7 @@ save_and_load <- function(folder_path, module = NULL){
 
   for (target in targets){
 
-    module_name <- gsub(".R","",target)
+    module_name <- sub("\\.R$", "", target)
 
     if (!file.exists(file.path(module_path, target))){
       stop(glue::glue("The module {module_name} does not exist"))

@@ -71,16 +71,14 @@ metadata <- function(folder_path, module = NULL){
   if (is.null(module)){
     targets <- list.files(module_path, pattern = ".R$")
     # exclude core and rep modules
-    if (length(grep("(core_|rep_)", targets) > 0)){
-      targets <- targets[-grep("(core_|rep_)", targets)]
-    }
+    targets <- targets[!grepl("^(core_|rep_)", targets)]
   } else {
     targets <- glue::glue("{module}.R")
   }
 
   for (target in targets){
 
-    module_name <- gsub(".R","",target)
+    module_name <- sub("\\.R$", "", target)
 
     if (!file.exists(file.path(module_path, target))){
       stop("The specified module does not exist")
