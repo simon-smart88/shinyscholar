@@ -110,7 +110,7 @@ metadata <- function(folder_path, module = NULL){
       next
     }
 
-    if ((nrow(objects) >= 1) && (length(meta_start == 1)) && (length(qmd_func_start == 1)) && (length(check_for_existing) == 0)){
+    if ((length(objects) >= 1) && (length(meta_start == 1)) && (length(qmd_func_start == 1)) && (length(check_for_existing) == 0)){
       to_server <- list()
       to_qmd_func <- list()
       to_qmd_file <- list()
@@ -118,9 +118,8 @@ metadata <- function(folder_path, module = NULL){
       to_server <- append(to_server, glue::glue("      common$meta${module_name}$used <- TRUE"))
 
       # loop through the objects and create lines in the module server, qmd function and qmd file for each
-      for (row in 1:nrow(objects)){
-        split_string <- strsplit(objects[row,1], objects[row,2])[[1]]
-        input_id <- strsplit(split_string[2], "\"")[[1]][2]
+      for (obj in objects){
+        input_id <- obj$input_id
         if (is.na(input_id)){
           warning(glue::glue("No inputId could could be found for {obj$raw_line} in {module_name}"))
           next

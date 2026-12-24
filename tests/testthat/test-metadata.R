@@ -125,7 +125,7 @@ test_that("Check metadata function detects inputIds across multiple lines", {
   shinyscholar::metadata(td)
 
   r_out <- readLines(file.path(module_path, "test_test.R"))
-  rmd_out <- readLines(file.path(module_path, "test_test.Rmd"))
+  rmd_out <- readLines(file.path(module_path, "test_test.qmd"))
 
   for (id in c("ml_radio", "ml_text", "ml_select", "ml_switch")) {
     expect_true(any(grepl(paste0("common\\$meta\\$test_test\\$", id, " <- input\\$", id), r_out)))
