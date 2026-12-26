@@ -160,3 +160,4 @@ shinyscholar 0.5.0
 - Module tests now use `shiny::testServer()` instead of `{shinytest2}` so that a single module can be tested without starting the whole app. `{shinytest2}` remains available in templates for whole-app tests such as saving and loading.
 - `writeLog()` has a new `go_to` parameter which takes the id of a module to navigate to when an error alert is closed.
 - In the example app, `select_query()` and `select_async()` now obtain FAPAR data without requiring authentication.
+- `create_module(async = TRUE)` no longer writes a duplicated `map` argument when adding a module to an asynchronous app with a map.

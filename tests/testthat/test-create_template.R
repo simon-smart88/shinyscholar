@@ -509,3 +509,21 @@ test_that("Check a template matching the example app can produce a report", {
     app$stop()
   })
 })
+
+test_that("Check async modules can be added to an async app with a map", {
+  skip_if_offline()
+
+  directory <- tempfile()
+  dir.create(directory, recursive = TRUE)
+  name <- "shinyscholare"
+
+  create_template(path = directory, name = name,
+                  common_objects = common_objects, modules = modules,
+                  author = "Simon E. H. Smart", include_map = TRUE,
+                  include_table = FALSE, include_code = FALSE, install = FALSE)
+
+  app_dir <- file.path(directory, name)
+  create_module("plot_new", app_dir, async = TRUE, result = TRUE)
+
+  expect_no_error(parse(file.path(app_dir, "inst", "shiny", "modules", "plot_new.R")))
+})
