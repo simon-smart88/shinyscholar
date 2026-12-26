@@ -164,7 +164,8 @@ create_module <- function(id, dir, map = FALSE, result = FALSE, qmd = FALSE, sav
     # add map to async apps that contain a map
     async_app <- grepl("tasks", paste(common, collapse = ""))
     map_app <- file.exists(file.path(dir, "inst", "shiny", "modules", "core_mapping.R"))
-    if (async_app && map_app && !map){
+    # the async skeleton already has a map argument
+    if (async_app && map_app && !map && !async){
       module_lines <- gsub("id, common, parent_session", "id, common, parent_session, map", module_lines)
       writeLines(module_lines, file.path(module_dir, glue::glue("{id}.R")))
     }
